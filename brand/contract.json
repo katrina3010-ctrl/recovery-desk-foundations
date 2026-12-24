@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": "1.0.0",
+  "status": "candidate",
+  "company": {
+    "displayName": "Recovery Desk",
+    "legalName": "REKLAW GROUP PTY LTD",
+    "tradingAs": "Recovery Desk",
+    "locale": "en-AU"
+  },
+  "brand": {
+    "mark": "brand/recovery-desk-mark.svg",
+    "type": {
+      "body": "Instrument Sans, Arial, sans-serif",
+      "display": "Fraunces, Georgia, serif",
+      "data": "IBM Plex Mono, Consolas, monospace"
+    },
+    "colours": {
+      "teal": "#1f7d5c",
+      "tealLight": "#2f9b72",
+      "tealInk": "#17543e",
+      "tealDeep": "#123a2c",
+      "ink": "#182d24",
+      "nearBlack": "#10251d",
+      "white": "#ffffff",
+      "paper": "#f1f7f4",
+      "surface": "#ffffff",
+      "surfaceAlt": "#e8f2ed",
+      "line": "#d7e5dd",
+      "muted": "#465b50",
+      "gold": "#bf7a30",
+      "coral": "#c06a4a",
+      "danger": "#c0482c"
+    }
+  },
+  "services": [
+    {
+      "key": "hub",
+      "name": "Company Hub",
+      "role": "Company navigation",
+      "url": "https://recovery-desk-company.vercel.app/",
+      "repository": "katrina3010-ctrl/recovery-desk-website",
+      "sourcePath": "company-hub/"
+    },
+    {
+      "key": "website",
+      "name": "Website",
+      "role": "Public company information and product overview",
+      "url": "https://recovery-desk-website.vercel.app/",
+      "repository": "katrina3010-ctrl/recovery-desk-website",
+      "sourcePath": "/"
+    },
+    {
+      "key": "product",
+      "name": "Product",
+      "role": "Return-to-work worker and case tool",
+      "url": "https://rtw-desk.vercel.app/",
+      "repository": "katrina3010-ctrl/RTW-Desk",
+      "sourcePath": "/"
+    },
+    {
+      "key": "hq",
+      "name": "HQ",
+      "role": "Internal operations and support",
+      "url": "https://recovery-desk-hq.vercel.app/",
+      "repository": "katrina3010-ctrl/recovery-desk-hq",
+      "sourcePath": "/"
+    }
+  ]
+}

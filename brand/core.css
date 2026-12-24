@@ -1,0 +1,20 @@
+:root {
+  --rd-teal: #1f7d5c;
+  --rd-teal-light: #2f9b72;
+  --rd-teal-ink: #17543e;
+  --rd-teal-deep: #123a2c;
+  --rd-ink: #182d24;
+  --rd-near-black: #10251d;
+  --rd-white: #ffffff;
+  --rd-paper: #f1f7f4;
+  --rd-surface: #ffffff;
+  --rd-surface-alt: #e8f2ed;
+  --rd-line: #d7e5dd;
+  --rd-muted: #465b50;
+  --rd-gold: #bf7a30;
+  --rd-coral: #c06a4a;
+  --rd-danger: #c0482c;
+  --rd-font-body: "Instrument Sans", Arial, sans-serif;
+  --rd-font-display: "Fraunces", Georgia, serif;
+  --rd-font-data: "IBM Plex Mono", Consolas, monospace;
+}
