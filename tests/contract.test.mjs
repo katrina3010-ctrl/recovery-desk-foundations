@@ -22,6 +22,13 @@ test('a changed font fallback stack fails the contract check', () => {
   assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('exact generated output')));
 });
 
+test('CSS syntax in a font stack is rejected before rendering', () => {
+  const changed = structuredClone(contract);
+  changed.brand.type.body = 'Instrument Sans, sans-serif; --rd-danger: #fff';
+  const errors = verifyContract({ ...base, contract: changed });
+  assert.ok(errors.some(error => error.includes('approved font stack')));
+});
+
 test('an extra CSS override fails the generated-output check', () => {
   const changedCss = `${css}:root { --rd-teal: #c0482c; }\n`;
   assert.ok(verifyContract({ ...base, css: changedCss }).some(error => error.includes('exact generated output')));

@@ -6,6 +6,11 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'muted', 'gold', 'coral', 'danger'];
 const requiredTypeKeys = ['body', 'display', 'data'];
+const expectedTypeStacks = {
+  body: 'Instrument Sans, Arial, sans-serif',
+  display: 'Fraunces, Georgia, serif',
+  data: 'IBM Plex Mono, Consolas, monospace',
+};
 const expectedServices = [
   ['hub', 'Company Hub', 'katrina3010-ctrl/recovery-desk-website', 'company-hub/', 'https://recovery-desk-company.vercel.app/', 'Company navigation'],
   ['website', 'Website', 'katrina3010-ctrl/recovery-desk-website', '/', 'https://recovery-desk-website.vercel.app/', 'Public company information and product overview'],
@@ -40,7 +45,9 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   if (contract.company?.displayName !== 'Recovery Desk' || contract.company?.legalName !== 'REKLAW GROUP PTY LTD' || contract.company?.tradingAs !== 'Recovery Desk') fail('Company identity fields differ from the approved public identity.');
   if (contract.company?.locale !== 'en-AU') fail('Company language must be Australian English.');
   for (const key of requiredColourKeys) if (!Object.hasOwn(contract.brand?.colours ?? {}, key)) fail(`Required colour token is missing: ${key}.`);
-  for (const key of requiredTypeKeys) if (typeof contract.brand?.type?.[key] !== 'string' || !contract.brand.type[key]) fail(`Required type token is missing: ${key}.`);
+  for (const key of requiredTypeKeys) {
+    if (contract.brand?.type?.[key] !== expectedTypeStacks[key]) fail(`Type token ${key} differs from the approved font stack.`);
+  }
   if (!Array.isArray(contract.services) || contract.services.length !== expectedServices.length) fail('Exactly four service entries are required.');
   for (const [index, expected] of expectedServices.entries()) {
     const service = contract.services?.[index];
