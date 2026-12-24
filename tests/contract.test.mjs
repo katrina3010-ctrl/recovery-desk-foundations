@@ -63,7 +63,13 @@ test('changed company identity fails the contract check', () => {
 });
 
 test('candidate contract cannot pass the release gate', () => {
-  const errors = verifyContract({ ...base, releaseRequested: true });
+  const candidate = structuredClone(contract);
+  candidate.status = 'candidate';
+  const errors = verifyContract({ ...base, contract: candidate, releaseRequested: true, releaseTag: 'v1.0.0' });
   assert.ok(errors.some(error => error.includes('requires contract status released')));
+});
+
+test('a released contract rejects a mismatched version tag', () => {
+  const errors = verifyContract({ ...base, releaseRequested: true, releaseTag: 'v1.0.1' });
   assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.0.0')));
 });
