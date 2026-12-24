@@ -5,6 +5,16 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const canonicalMarkPath = 'brand/recovery-desk-mark.svg';
+const requiredIconPaths = {
+  standard192: 'brand/icon-192.png',
+  standard512: 'brand/icon-512.png',
+  maskable512: 'brand/icon-maskable-512.png',
+};
+const expectedIconHashes = {
+  standard192: '1d40215bc6d12748dc766bad603d29669b8afd8c9fd675c362fda879ed914b0e',
+  standard512: 'c3d38329cb1a96b752884e0d125356ecd4180a14a9f810843a193c8a24c0e57b',
+  maskable512: 'd2f5770214f281cdd17483266823f0ea699537df7e73fe13c2ae986ff40ce38e',
+};
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'muted', 'gold', 'coral', 'danger'];
 const requiredTypeKeys = ['body', 'display', 'data'];
 const expectedTypeStacks = {
@@ -40,12 +50,12 @@ const renderCoreCss = contract => [
   '',
 ].join('\n');
 
-export function verifyContract({ contract, packageJson, css, mark, releaseRequested = false, releaseTag }) {
+export function verifyContract({ contract, packageJson, css, mark, icons = {}, releaseRequested = false, releaseTag }) {
   const errors = [];
   const fail = message => errors.push(message);
   if (!exactKeys(contract, ['schemaVersion', 'contractVersion', 'status', 'company', 'brand', 'services'])) fail('Contract contains missing or unapproved top-level fields.');
   if (!exactKeys(contract.company, ['displayName', 'legalName', 'tradingAs', 'locale'])) fail('Company entry contains missing or unapproved fields.');
-  if (!exactKeys(contract.brand, ['mark', 'type', 'colours'])) fail('Brand entry contains missing or unapproved fields.');
+  if (!exactKeys(contract.brand, ['mark', 'icons', 'type', 'colours'])) fail('Brand entry contains missing or unapproved fields.');
   if (contract.schemaVersion !== 1 || !/^\d+\.\d+\.\d+$/.test(contract.contractVersion)) fail('Contract schema or semantic version is invalid.');
   if (contract.contractVersion !== packageJson.version) fail('package.json and contract.json versions must match.');
   if (!['candidate', 'released'].includes(contract.status)) fail('Contract status must be candidate or released.');
@@ -57,6 +67,10 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   if (contract.company?.displayName !== 'Recovery Desk' || contract.company?.legalName !== 'REKLAW GROUP PTY LTD' || contract.company?.tradingAs !== 'Recovery Desk') fail('Company identity fields differ from the approved public identity.');
   if (contract.company?.locale !== 'en-AU') fail('Company language must be Australian English.');
   if (contract.brand?.mark !== canonicalMarkPath) fail('Contract mark path must name the canonical in-repository SVG.');
+  if (!exactKeys(contract.brand?.icons, Object.keys(requiredIconPaths))) fail('Icon set contains missing or unapproved fields.');
+  for (const [name, expectedPath] of Object.entries(requiredIconPaths)) {
+    if (contract.brand?.icons?.[name] !== expectedPath) fail(`Icon path differs from the approved in-repository asset: ${name}.`);
+  }
   if (!exactKeys(contract.brand?.colours, requiredColourKeys)) fail('Colour token set contains missing or unapproved keys.');
   if (!exactKeys(contract.brand?.type, requiredTypeKeys)) fail('Type token set contains missing or unapproved keys.');
   for (const key of requiredColourKeys) if (!Object.hasOwn(contract.brand?.colours ?? {}, key)) fail(`Required colour token is missing: ${key}.`);
@@ -74,6 +88,9 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   const normalisedMark = Buffer.isBuffer(mark) ? mark.toString('utf8').replace(/\r\n/g, '\n') : mark.replace(/\r\n/g, '\n');
   const markHash = createHash('sha256').update(normalisedMark).digest('hex');
   if (markHash !== '938f79e243b6c66382848f8c40132856fb49a2f62b528ce0d98e81c55738b436') fail('Canonical mark artwork differs from the reviewed SVG.');
+  for (const [name, expectedHash] of Object.entries(expectedIconHashes)) {
+    if (!Buffer.isBuffer(icons[name]) || createHash('sha256').update(icons[name]).digest('hex') !== expectedHash) fail(`Canonical app icon differs from the reviewed asset: ${name}.`);
+  }
   for (const [name, value] of Object.entries(contract.brand?.colours ?? {})) {
     if (!/^#[0-9a-f]{6}$/i.test(value)) fail(`Invalid colour token: ${name}.`);
   }
@@ -103,7 +120,15 @@ async function main() {
   const mark = await readFile(safeMarkPath);
   const releaseRequested = process.argv.includes('--release');
   const releaseTag = releaseRequested ? process.env.GITHUB_REF_NAME : undefined;
-  const errors = verifyContract({ contract, packageJson, css, mark, releaseRequested, releaseTag });
+  const icons = {};
+  for (const [name, iconPath] of Object.entries(contract.brand?.icons ?? {})) {
+    const resolved = path.resolve(root, iconPath);
+    const brandRoot = `${path.resolve(root, 'brand')}${path.sep}`;
+    if (!resolved.startsWith(brandRoot)) continue;
+    const info = await lstat(resolved).catch(() => null);
+    if (info?.isFile() && !info.isSymbolicLink() && info.size <= 2 * 1024 * 1024) icons[name] = await readFile(resolved);
+  }
+  const errors = verifyContract({ contract, packageJson, css, mark, icons, releaseRequested, releaseTag });
   if (errors.length) {
     console.error(`Foundations check failed (${errors.length}):`);
     for (const error of errors) console.error(`- ${error}`);
