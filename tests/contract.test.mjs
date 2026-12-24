@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { verifyContract } from '../tools/verify.mjs';
+import { resolveMarkPath, verifyContract } from '../tools/verify.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contract = JSON.parse(await readFile(path.join(root, 'brand', 'contract.json'), 'utf8'));
@@ -42,6 +42,12 @@ test('an extra CSS override fails the generated-output check', () => {
 
 test('changed mark bytes fail the contract check', () => {
   assert.ok(verifyContract({ ...base, mark: Buffer.from(`${mark.toString()}\n`) }).some(error => error.includes('reviewed SVG')));
+});
+
+test('mark paths cannot leave the canonical brand directory', () => {
+  assert.equal(resolveMarkPath('brand/recovery-desk-mark.svg') !== null, true);
+  assert.equal(resolveMarkPath('../../../../dev/zero'), null);
+  assert.equal(resolveMarkPath('brand/alternate.svg'), null);
 });
 
 test('changed company identity fails the contract check', () => {

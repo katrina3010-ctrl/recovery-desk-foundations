@@ -1,9 +1,10 @@
-import { readFile } from 'node:fs/promises';
+import { lstat, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const canonicalMarkPath = 'brand/recovery-desk-mark.svg';
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'muted', 'gold', 'coral', 'danger'];
 const requiredTypeKeys = ['body', 'display', 'data'];
 const expectedTypeStacks = {
@@ -23,6 +24,12 @@ const cssStack = value => value.split(',').map((family, index) => {
   return index === 0 ? `"${clean}"` : clean;
 }).join(', ');
 const cssName = name => name.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`);
+export function resolveMarkPath(markPath) {
+  if (markPath !== canonicalMarkPath) return null;
+  const resolved = path.resolve(root, markPath);
+  const brandRoot = `${path.resolve(root, 'brand')}${path.sep}`;
+  return resolved.startsWith(brandRoot) ? resolved : null;
+}
 const renderCoreCss = contract => [
   ':root {',
   ...requiredColourKeys.map(name => `  --rd-${cssName(name)}: ${contract.brand.colours[name]};`),
@@ -44,6 +51,7 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   }
   if (contract.company?.displayName !== 'Recovery Desk' || contract.company?.legalName !== 'REKLAW GROUP PTY LTD' || contract.company?.tradingAs !== 'Recovery Desk') fail('Company identity fields differ from the approved public identity.');
   if (contract.company?.locale !== 'en-AU') fail('Company language must be Australian English.');
+  if (contract.brand?.mark !== canonicalMarkPath) fail('Contract mark path must name the canonical in-repository SVG.');
   if (Object.keys(contract.brand?.colours ?? {}).length !== requiredColourKeys.length) fail('Colour token set contains missing or unapproved keys.');
   if (Object.keys(contract.brand?.type ?? {}).length !== requiredTypeKeys.length) fail('Type token set contains missing or unapproved keys.');
   for (const key of requiredColourKeys) if (!Object.hasOwn(contract.brand?.colours ?? {}, key)) fail(`Required colour token is missing: ${key}.`);
@@ -70,7 +78,22 @@ async function main() {
   const contract = JSON.parse(await readFile(path.join(root, 'brand', 'contract.json'), 'utf8'));
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   const css = await readFile(path.join(root, 'brand', 'core.css'), 'utf8');
-  const mark = await readFile(path.join(root, contract.brand.mark));
+  const safeMarkPath = resolveMarkPath(contract.brand?.mark);
+  if (!safeMarkPath) {
+    console.error('Foundations check failed (1):');
+    console.error('- Contract mark path must name the canonical in-repository SVG.');
+    process.exitCode = 1;
+    return;
+  }
+  const brandInfo = await lstat(path.join(root, 'brand'));
+  const markInfo = await lstat(safeMarkPath);
+  if (!brandInfo.isDirectory() || brandInfo.isSymbolicLink() || !markInfo.isFile() || markInfo.isSymbolicLink() || markInfo.size > 8192) {
+    console.error('Foundations check failed (1):');
+    console.error('- Canonical mark must be a regular SVG file no larger than 8 KB.');
+    process.exitCode = 1;
+    return;
+  }
+  const mark = await readFile(safeMarkPath);
   const releaseRequested = process.argv.includes('--release');
   const releaseTag = releaseRequested ? process.env.GITHUB_REF_NAME : undefined;
   const errors = verifyContract({ contract, packageJson, css, mark, releaseRequested, releaseTag });
