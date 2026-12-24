@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -7,15 +8,16 @@ const contract = JSON.parse(await readFile(path.join(root, 'brand', 'contract.js
 const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const css = await readFile(path.join(root, 'brand', 'core.css'), 'utf8');
 const mark = await readFile(path.join(root, contract.brand.mark), 'utf8');
+const markSha256 = createHash('sha256').update(mark).digest('hex');
 const errors = [];
 const fail = message => errors.push(message);
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'muted', 'gold', 'coral', 'danger'];
 const requiredTypeKeys = ['body', 'display', 'data'];
 const expectedServices = [
-  ['hub', 'Company Hub', 'katrina3010-ctrl/recovery-desk-website', 'company-hub/', 'https://recovery-desk-company.vercel.app/'],
-  ['website', 'Website', 'katrina3010-ctrl/recovery-desk-website', '/', 'https://recovery-desk-website.vercel.app/'],
-  ['product', 'Product', 'katrina3010-ctrl/RTW-Desk', '/', 'https://rtw-desk.vercel.app/'],
-  ['hq', 'HQ', 'katrina3010-ctrl/recovery-desk-hq', '/', 'https://recovery-desk-hq.vercel.app/'],
+  ['hub', 'Company Hub', 'katrina3010-ctrl/recovery-desk-website', 'company-hub/', 'https://recovery-desk-company.vercel.app/', 'Company navigation'],
+  ['website', 'Website', 'katrina3010-ctrl/recovery-desk-website', '/', 'https://recovery-desk-website.vercel.app/', 'Public company information and product overview'],
+  ['product', 'Product', 'katrina3010-ctrl/RTW-Desk', '/', 'https://rtw-desk.vercel.app/', 'Return-to-work worker and case tool'],
+  ['hq', 'HQ', 'katrina3010-ctrl/recovery-desk-hq', '/', 'https://recovery-desk-hq.vercel.app/', 'Internal operations and support'],
 ];
 
 if (contract.schemaVersion !== 1 || !/^\d+\.\d+\.\d+$/.test(contract.contractVersion)) fail('Contract schema or semantic version is invalid.');
@@ -26,7 +28,7 @@ if (process.argv.includes('--release')) {
   const expectedTag = `v${contract.contractVersion}`;
   if (process.env.GITHUB_REF_NAME !== expectedTag) fail(`A release check requires the exact Git tag ${expectedTag}.`);
 }
-if (contract.company?.displayName !== 'Recovery Desk' || !contract.company?.legalName || contract.company?.tradingAs !== 'Recovery Desk') fail('Company identity fields are missing or inconsistent.');
+if (contract.company?.displayName !== 'Recovery Desk' || contract.company?.legalName !== 'REKLAW GROUP PTY LTD' || contract.company?.tradingAs !== 'Recovery Desk') fail('Company identity fields differ from the approved public identity.');
 if (contract.company?.locale !== 'en-AU') fail('Company language must be Australian English.');
 for (const key of requiredColourKeys) if (!Object.hasOwn(contract.brand?.colours ?? {}, key)) fail(`Required colour token is missing: ${key}.`);
 for (const key of requiredTypeKeys) if (typeof contract.brand?.type?.[key] !== 'string' || !contract.brand.type[key]) fail(`Required type token is missing: ${key}.`);
@@ -34,11 +36,10 @@ if (!Array.isArray(contract.services) || contract.services.length !== expectedSe
 for (const [index, expected] of expectedServices.entries()) {
   const service = contract.services?.[index];
   if (!service) continue;
-  const [key, name, repository, sourcePath, url] = expected;
-  if (service.key !== key || service.name !== name || service.repository !== repository || service.sourcePath !== sourcePath || service.url !== url) fail(`${key}: service identity, repository, source path or production URL differs from the approved map.`);
-  if (typeof service.role !== 'string' || !service.role.trim()) fail(`${key}: service role is missing.`);
+  const [key, name, repository, sourcePath, url, role] = expected;
+  if (service.key !== key || service.name !== name || service.repository !== repository || service.sourcePath !== sourcePath || service.url !== url || service.role !== role) fail(`${key}: service identity, role, repository, source path or production URL differs from the approved map.`);
 }
-if (!mark.includes('viewBox="13 14 80 62"') || !mark.includes('cx="82" cy="26" r="9"')) fail('Canonical mark artwork is incomplete or has changed unexpectedly.');
+if (markSha256 !== '938f79e243b6c66382848f8c40132856fb49a2f62b528ce0d98e81c55738b436') fail('Canonical mark artwork differs from the reviewed SVG.');
 for (const [name, value] of Object.entries(contract.brand.colours)) {
   if (!/^#[0-9a-f]{6}$/i.test(value)) fail(`Invalid colour token: ${name}.`);
   if (!css.includes(`--rd-${name.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`)}: ${value};`)) fail(`core.css is out of sync with contract colour ${name}.`);
