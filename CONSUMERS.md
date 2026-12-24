@@ -2,11 +2,11 @@
 
 ## Current state
 
-Product, HQ, Website and Company Hub do not yet consume this source. Product/HQ/Website have similar but separately maintained marks and tokens; Hub is a second Vercel project inside the Website repository. The current verified production commits do not prove shared source wiring.
+Product, HQ, Website and Company Hub do not yet consume this source. Product/HQ/Website have similar but separately maintained marks and tokens; Hub is a second Vercel project inside the Website repository. The current verified production commits do not prove shared source wiring. Foundations v1.1.0 is currently a candidate and adds the canonical app icons.
 
 ## Required consumer contract
 
-Each app pins one released Foundations version and records its contract version in generated build metadata. The app build must generate or validate its logo and core token inputs from that exact version. A stale or edited generated copy must fail the app's existing check before deployment. Foundations provides brand values only; each app keeps its own light/dark theme behaviour and sets `color-scheme` itself.
+Each app pins one released Foundations version and records its contract version and source commit in generated build metadata. The app build must generate or validate its logo, app icons and core token inputs from that exact version. A stale or edited generated copy must fail the app's existing check before deployment. Foundations provides brand values only; each app keeps its own light/dark theme behaviour and sets `color-scheme` itself.
 
 App-specific screens, customer/tenant branding, case workflows, security policy, copy and deployment settings remain owned by each app. The shared contract controls Recovery Desk corporate identity and common facts only.
 

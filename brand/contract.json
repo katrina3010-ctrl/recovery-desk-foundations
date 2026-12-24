@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.0.0",
-  "status": "released",
+  "contractVersion": "1.1.0",
+  "status": "candidate",
   "company": {
     "displayName": "Recovery Desk",
     "legalName": "REKLAW GROUP PTY LTD",
@@ -10,6 +10,11 @@
   },
   "brand": {
     "mark": "brand/recovery-desk-mark.svg",
+    "icons": {
+      "standard192": "brand/icon-192.png",
+      "standard512": "brand/icon-512.png",
+      "maskable512": "brand/icon-maskable-512.png"
+    },
     "type": {
       "body": "Instrument Sans, Arial, sans-serif",
       "display": "Fraunces, Georgia, serif",
