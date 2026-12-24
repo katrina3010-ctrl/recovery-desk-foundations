@@ -84,5 +84,5 @@ test('candidate contract cannot pass the release gate', () => {
 
 test('a released contract rejects a mismatched version tag', () => {
   const errors = verifyContract({ ...base, releaseRequested: true, releaseTag: 'v1.0.1' });
-  assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.1.0')));
+  assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.1.1')));
 });
