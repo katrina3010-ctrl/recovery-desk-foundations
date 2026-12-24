@@ -17,6 +17,15 @@ const cssStack = value => value.split(',').map((family, index) => {
   const clean = family.trim();
   return index === 0 ? `"${clean}"` : clean;
 }).join(', ');
+const cssName = name => name.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`);
+const renderCoreCss = contract => [
+  ':root {',
+  '  color-scheme: light dark;',
+  ...requiredColourKeys.map(name => `  --rd-${cssName(name)}: ${contract.brand.colours[name]};`),
+  ...requiredTypeKeys.map(name => `  --rd-font-${name}: ${cssStack(contract.brand.type[name])};`),
+  '}',
+  '',
+].join('\n');
 
 export function verifyContract({ contract, packageJson, css, mark, releaseRequested = false, releaseTag }) {
   const errors = [];
@@ -44,12 +53,8 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   if (markHash !== '938f79e243b6c66382848f8c40132856fb49a2f62b528ce0d98e81c55738b436') fail('Canonical mark artwork differs from the reviewed SVG.');
   for (const [name, value] of Object.entries(contract.brand?.colours ?? {})) {
     if (!/^#[0-9a-f]{6}$/i.test(value)) fail(`Invalid colour token: ${name}.`);
-    if (!css.includes(`--rd-${name.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`)}: ${value};`)) fail(`core.css is out of sync with contract colour ${name}.`);
   }
-  const typeToken = { body: 'body', display: 'display', data: 'data' };
-  for (const [name, value] of Object.entries(contract.brand?.type ?? {})) {
-    if (typeof value === 'string' && !css.includes(`--rd-font-${typeToken[name] ?? name}: ${cssStack(value)};`)) fail(`core.css is out of sync with contract type ${name}.`);
-  }
+  if (css !== renderCoreCss(contract)) fail('core.css is not the exact generated output of contract.json; extra or overridden token values are not allowed.');
   return errors;
 }
 

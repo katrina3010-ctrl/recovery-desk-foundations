@@ -22,6 +22,11 @@ test('a changed font fallback stack fails the contract check', () => {
   assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('core.css is out of sync with contract type body')));
 });
 
+test('an extra CSS override fails the generated-output check', () => {
+  const changedCss = `${css}:root { --rd-teal: #c0482c; }\n`;
+  assert.ok(verifyContract({ ...base, css: changedCss }).some(error => error.includes('exact generated output')));
+});
+
 test('changed mark bytes fail the contract check', () => {
   assert.ok(verifyContract({ ...base, mark: Buffer.from(`${mark.toString()}\n`) }).some(error => error.includes('reviewed SVG')));
 });
