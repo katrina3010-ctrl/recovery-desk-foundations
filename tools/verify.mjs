@@ -15,7 +15,7 @@ const expectedIconHashes = {
   standard512: 'c75784d292e9f6b7dc807d58eb6cd9d030b8fb35d217fe58c55cb243e4cc44be',
   maskable512: 'c75784d292e9f6b7dc807d58eb6cd9d030b8fb35d217fe58c55cb243e4cc44be',
 };
-const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'muted', 'gold', 'coral', 'danger'];
+const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'lineStrong', 'ruleRest', 'muted', 'muted2', 'slate', 'rail', 'railSage', 'railAmber', 'railCoral', 'railDanger', 'paperBloom', 'panelEdge', 'paleTeal', 'okBg', 'okInk', 'gold', 'goldDeep', 'coral', 'coralDeep', 'coralBg', 'coralLine', 'danger', 'dangerDeep', 'dangerBg', 'dangerLine'];
 const requiredTypeKeys = ['body', 'display', 'data'];
 const expectedTypeStacks = {
   body: 'Instrument Sans, Arial, sans-serif',
