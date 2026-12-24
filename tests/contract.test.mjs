@@ -1,20 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { verifyContract } from '../tools/verify.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const contract = JSON.parse(await readFile(path.join(root, 'brand', 'contract.json'), 'utf8'));
+const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+const css = await readFile(path.join(root, 'brand', 'core.css'), 'utf8');
+const mark = await readFile(path.join(root, contract.brand.mark));
+const base = { contract, packageJson, css, mark };
 
 test('shared Recovery Desk contract validates without network access', () => {
-  const result = spawnSync(process.execPath, ['tools/verify.mjs'], { cwd: root, encoding: 'utf8' });
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.match(result.stdout, /4 service entries and shared core tokens/);
+  assert.deepEqual(verifyContract(base), []);
+});
+
+test('a changed font fallback stack fails the contract check', () => {
+  const changed = structuredClone(contract);
+  changed.brand.type.body = 'Instrument Sans, Comic Sans MS, sans-serif';
+  assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('core.css is out of sync with contract type body')));
+});
+
+test('changed mark bytes fail the contract check', () => {
+  assert.ok(verifyContract({ ...base, mark: Buffer.from(`${mark.toString()}\n`) }).some(error => error.includes('reviewed SVG')));
+});
+
+test('changed company identity fails the contract check', () => {
+  const changed = structuredClone(contract);
+  changed.company.legalName = 'Different Company Pty Ltd';
+  assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('approved public identity')));
 });
 
 test('candidate contract cannot pass the release gate', () => {
-  const result = spawnSync(process.execPath, ['tools/verify.mjs', '--release'], { cwd: root, encoding: 'utf8' });
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /requires contract status released/);
-  assert.match(result.stderr, /requires the exact Git tag v1\.0\.0/);
+  const errors = verifyContract({ ...base, releaseRequested: true });
+  assert.ok(errors.some(error => error.includes('requires contract status released')));
+  assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.0.0')));
 });
