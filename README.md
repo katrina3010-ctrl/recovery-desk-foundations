@@ -6,13 +6,13 @@ The four apps remain separate products and deployments. Their screens and custom
 
 ## Status
 
-Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub are not yet wired to either release. Do not claim app-wide synchronisation until every consumer has a pinned version and drift checks.
+Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub pin v1.1.0. Version 1.1.1 restored the owner's exact original logo artwork. Version 1.2.0 restores the approved Paper & Ink palette from the supplied brand pack and expands the shared semantic colour scale so screens can retain their depth without inventing local brand colours. Consumers must update to v1.2.0 before the palette correction is live across all services.
 
 ## Proposed source files
 
 - `brand/contract.json` — versioned core tokens, name and approved service URLs.
 - `brand/recovery-desk-mark.svg` — canonical reusable mark artwork.
-- `brand/icon-192.png`, `brand/icon-512.png`, `brand/icon-maskable-512.png` — canonical app icons, byte-checked by the release gate.
+- `brand/icon-192.png`, `brand/icon-512.png`, `brand/icon-maskable-512.png` — exact original Product and desktop icon artwork, byte-checked by the release gate. The maskable icon keeps the mark inside the safe area.
 - `tools/verify.mjs` — source integrity and output checks.
 
 ## Release gate

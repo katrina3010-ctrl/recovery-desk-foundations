@@ -11,11 +11,11 @@ const requiredIconPaths = {
   maskable512: 'brand/icon-maskable-512.png',
 };
 const expectedIconHashes = {
-  standard192: '1d40215bc6d12748dc766bad603d29669b8afd8c9fd675c362fda879ed914b0e',
-  standard512: 'c3d38329cb1a96b752884e0d125356ecd4180a14a9f810843a193c8a24c0e57b',
-  maskable512: 'd2f5770214f281cdd17483266823f0ea699537df7e73fe13c2ae986ff40ce38e',
+  standard192: 'a97d28b6faeb74c63a37e31d1f98cf4b802452518a5934236548e1b2d5222e94',
+  standard512: 'c75784d292e9f6b7dc807d58eb6cd9d030b8fb35d217fe58c55cb243e4cc44be',
+  maskable512: 'c75784d292e9f6b7dc807d58eb6cd9d030b8fb35d217fe58c55cb243e4cc44be',
 };
-const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'muted', 'gold', 'coral', 'danger'];
+const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'lineStrong', 'ruleRest', 'muted', 'muted2', 'slate', 'rail', 'railSage', 'railAmber', 'railCoral', 'railDanger', 'paperBloom', 'panelEdge', 'paleTeal', 'okBg', 'okInk', 'gold', 'goldDeep', 'coral', 'coralDeep', 'coralBg', 'coralLine', 'danger', 'dangerDeep', 'dangerBg', 'dangerLine'];
 const requiredTypeKeys = ['body', 'display', 'data'];
 const expectedTypeStacks = {
   body: 'Instrument Sans, Arial, sans-serif',
