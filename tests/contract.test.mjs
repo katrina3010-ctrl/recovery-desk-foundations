@@ -35,6 +35,12 @@ test('unapproved brand tokens are rejected', () => {
   assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('unapproved keys')));
 });
 
+test('unapproved internal company fields cannot enter the public contract', () => {
+  const changed = structuredClone(contract);
+  changed.company.internalNote = 'private operational note';
+  assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('Company entry contains missing or unapproved fields')));
+});
+
 test('an extra CSS override fails the generated-output check', () => {
   const changedCss = `${css}:root { --rd-teal: #c0482c; }\n`;
   assert.ok(verifyContract({ ...base, css: changedCss }).some(error => error.includes('exact generated output')));

@@ -24,6 +24,8 @@ const cssStack = value => value.split(',').map((family, index) => {
   return index === 0 ? `"${clean}"` : clean;
 }).join(', ');
 const cssName = name => name.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`);
+const exactKeys = (value, expected) => value && typeof value === 'object' && !Array.isArray(value)
+  && Object.keys(value).sort().join('|') === [...expected].sort().join('|');
 export function resolveMarkPath(markPath) {
   if (markPath !== canonicalMarkPath) return null;
   const resolved = path.resolve(root, markPath);
@@ -41,6 +43,9 @@ const renderCoreCss = contract => [
 export function verifyContract({ contract, packageJson, css, mark, releaseRequested = false, releaseTag }) {
   const errors = [];
   const fail = message => errors.push(message);
+  if (!exactKeys(contract, ['schemaVersion', 'contractVersion', 'status', 'company', 'brand', 'services'])) fail('Contract contains missing or unapproved top-level fields.');
+  if (!exactKeys(contract.company, ['displayName', 'legalName', 'tradingAs', 'locale'])) fail('Company entry contains missing or unapproved fields.');
+  if (!exactKeys(contract.brand, ['mark', 'type', 'colours'])) fail('Brand entry contains missing or unapproved fields.');
   if (contract.schemaVersion !== 1 || !/^\d+\.\d+\.\d+$/.test(contract.contractVersion)) fail('Contract schema or semantic version is invalid.');
   if (contract.contractVersion !== packageJson.version) fail('package.json and contract.json versions must match.');
   if (!['candidate', 'released'].includes(contract.status)) fail('Contract status must be candidate or released.');
@@ -52,8 +57,8 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   if (contract.company?.displayName !== 'Recovery Desk' || contract.company?.legalName !== 'REKLAW GROUP PTY LTD' || contract.company?.tradingAs !== 'Recovery Desk') fail('Company identity fields differ from the approved public identity.');
   if (contract.company?.locale !== 'en-AU') fail('Company language must be Australian English.');
   if (contract.brand?.mark !== canonicalMarkPath) fail('Contract mark path must name the canonical in-repository SVG.');
-  if (Object.keys(contract.brand?.colours ?? {}).length !== requiredColourKeys.length) fail('Colour token set contains missing or unapproved keys.');
-  if (Object.keys(contract.brand?.type ?? {}).length !== requiredTypeKeys.length) fail('Type token set contains missing or unapproved keys.');
+  if (!exactKeys(contract.brand?.colours, requiredColourKeys)) fail('Colour token set contains missing or unapproved keys.');
+  if (!exactKeys(contract.brand?.type, requiredTypeKeys)) fail('Type token set contains missing or unapproved keys.');
   for (const key of requiredColourKeys) if (!Object.hasOwn(contract.brand?.colours ?? {}, key)) fail(`Required colour token is missing: ${key}.`);
   for (const key of requiredTypeKeys) {
     if (contract.brand?.type?.[key] !== expectedTypeStacks[key]) fail(`Type token ${key} differs from the approved font stack.`);
@@ -62,6 +67,7 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   for (const [index, expected] of expectedServices.entries()) {
     const service = contract.services?.[index];
     if (!service) continue;
+    if (!exactKeys(service, ['key', 'name', 'role', 'url', 'repository', 'sourcePath'])) fail(`Service ${index + 1} contains missing or unapproved fields.`);
     const [key, name, repository, sourcePath, url, role] = expected;
     if (service.key !== key || service.name !== name || service.repository !== repository || service.sourcePath !== sourcePath || service.url !== url || service.role !== role) fail(`${key}: service identity, role, repository, source path or production URL differs from the approved map.`);
   }
