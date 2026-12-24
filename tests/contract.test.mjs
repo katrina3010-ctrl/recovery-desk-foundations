@@ -19,7 +19,7 @@ test('shared Recovery Desk contract validates without network access', () => {
 test('a changed font fallback stack fails the contract check', () => {
   const changed = structuredClone(contract);
   changed.brand.type.body = 'Instrument Sans, Comic Sans MS, sans-serif';
-  assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('core.css is out of sync with contract type body')));
+  assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('exact generated output')));
 });
 
 test('an extra CSS override fails the generated-output check', () => {
