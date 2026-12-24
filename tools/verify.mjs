@@ -20,7 +20,6 @@ const cssStack = value => value.split(',').map((family, index) => {
 const cssName = name => name.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`);
 const renderCoreCss = contract => [
   ':root {',
-  '  color-scheme: light dark;',
   ...requiredColourKeys.map(name => `  --rd-${cssName(name)}: ${contract.brand.colours[name]};`),
   ...requiredTypeKeys.map(name => `  --rd-font-${name}: ${cssStack(contract.brand.type[name])};`),
   '}',
