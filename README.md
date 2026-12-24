@@ -6,7 +6,7 @@ The four apps remain separate products and deployments. Their screens and custom
 
 ## Status
 
-Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub pin v1.1.0. Version 1.1.1 restores the owner's exact original logo artwork and safe sizing across standard and maskable icons. Consumers must update to this release before the correction is live across all four services.
+Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub pin v1.1.0. Version 1.1.1 restored the owner's exact original logo artwork. Version 1.2.0 restores the approved Paper & Ink palette from the supplied brand pack and expands the shared semantic colour scale so screens can retain their depth without inventing local brand colours. Consumers must update to v1.2.0 before the palette correction is live across all services.
 
 ## Proposed source files
 
