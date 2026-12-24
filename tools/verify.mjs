@@ -42,6 +42,12 @@ export function resolveMarkPath(markPath) {
   const brandRoot = `${path.resolve(root, 'brand')}${path.sep}`;
   return resolved.startsWith(brandRoot) ? resolved : null;
 }
+export function resolveIconPath(name, iconPath) {
+  if (!Object.hasOwn(requiredIconPaths, name) || iconPath !== requiredIconPaths[name]) return null;
+  const resolved = path.resolve(root, requiredIconPaths[name]);
+  const brandRoot = `${path.resolve(root, 'brand')}${path.sep}`;
+  return resolved.startsWith(brandRoot) ? resolved : null;
+}
 const renderCoreCss = contract => [
   ':root {',
   ...requiredColourKeys.map(name => `  --rd-${cssName(name)}: ${contract.brand.colours[name]};`),
@@ -121,10 +127,9 @@ async function main() {
   const releaseRequested = process.argv.includes('--release');
   const releaseTag = releaseRequested ? process.env.GITHUB_REF_NAME : undefined;
   const icons = {};
-  for (const [name, iconPath] of Object.entries(contract.brand?.icons ?? {})) {
-    const resolved = path.resolve(root, iconPath);
-    const brandRoot = `${path.resolve(root, 'brand')}${path.sep}`;
-    if (!resolved.startsWith(brandRoot)) continue;
+  for (const [name, expectedPath] of Object.entries(requiredIconPaths)) {
+    const resolved = resolveIconPath(name, contract.brand?.icons?.[name]);
+    if (!resolved || contract.brand?.icons?.[name] !== expectedPath) continue;
     const info = await lstat(resolved).catch(() => null);
     if (info?.isFile() && !info.isSymbolicLink() && info.size <= 2 * 1024 * 1024) icons[name] = await readFile(resolved);
   }

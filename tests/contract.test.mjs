@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { resolveMarkPath, verifyContract } from '../tools/verify.mjs';
+import { resolveIconPath, resolveMarkPath, verifyContract } from '../tools/verify.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const contract = JSON.parse(await readFile(path.join(root, 'brand', 'contract.json'), 'utf8'));
@@ -60,6 +60,13 @@ test('mark paths cannot leave the canonical brand directory', () => {
   assert.equal(resolveMarkPath('brand/recovery-desk-mark.svg') !== null, true);
   assert.equal(resolveMarkPath('../../../../dev/zero'), null);
   assert.equal(resolveMarkPath('brand/alternate.svg'), null);
+});
+
+test('icon paths must match the canonical path before filesystem access', () => {
+  assert.equal(resolveIconPath('standard192', 'brand/icon-192.png') !== null, true);
+  assert.equal(resolveIconPath('standard192', 'brand/link/icon-192.png'), null);
+  assert.equal(resolveIconPath('standard192', 'brand/../outside.png'), null);
+  assert.equal(resolveIconPath('unapproved', 'brand/icon-192.png'), null);
 });
 
 test('changed company identity fails the contract check', () => {
