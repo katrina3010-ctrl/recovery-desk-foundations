@@ -2,7 +2,7 @@
 
 ## Current state
 
-Product, HQ, Website and Company Hub do not yet consume this source. Product/HQ/Website have similar but separately maintained marks and tokens; Hub is a second Vercel project inside the Website repository. The current verified production commits do not prove shared source wiring. Foundations v1.1.0 is currently a candidate and adds the canonical app icons.
+Product, HQ, Website and Company Hub do not yet consume this source. Product/HQ/Website have similar but separately maintained marks and tokens; Hub is a second Vercel project inside the Website repository. The current verified production commits do not prove shared source wiring. Foundations v1.1.0 adds the canonical app icons.
 
 ## Required consumer contract
 
