@@ -15,7 +15,7 @@ const expectedServices = [
 
 const cssStack = value => value.split(',').map((family, index) => {
   const clean = family.trim();
-  return index === 0 && clean.includes(' ') ? `"${clean}"` : clean;
+  return index === 0 ? `"${clean}"` : clean;
 }).join(', ');
 
 export function verifyContract({ contract, packageJson, css, mark, releaseRequested = false, releaseTag }) {
