@@ -1,18 +1,24 @@
 # Recovery Desk Foundations
 
-This repository is the proposed public-safe source for Recovery Desk's shared identity: canonical mark artwork, core colour and type tokens, and a small set of approved company facts and service URLs.
+This repository is the public-safe source for Recovery Desk's shared identity: canonical mark artwork, core colour and type tokens, and a small set of approved company facts and service URLs.
 
 The four apps remain separate products and deployments. Their screens and customer-specific data stay in their existing repositories. Each app should consume or generate its brand inputs from a pinned Foundations release at build time. A new release must open an update pull request in every consumer; each app's checks must pass before its own deployment.
 
 ## Status
 
-The shared contract is being established. It is not yet wired into Product, HQ, Website or Company Hub. Do not claim app-wide synchronisation until all four consumers have a pinned version and drift checks.
+Foundations is released as v1.0.0 after its exact-source checks pass. It is not yet wired into Product, HQ, Website or Company Hub. Do not claim app-wide synchronisation until all four consumers have a pinned version and drift checks.
 
 ## Proposed source files
 
 - `brand/contract.json` — versioned core tokens, name and approved service URLs.
 - `brand/recovery-desk-mark.svg` — canonical reusable mark artwork. App icon containers may differ only where platform maskable-icon rules require it.
 - `tools/verify.mjs` — source integrity and output checks.
+
+## Release gate
+
+- `npm run check` and `npm test` validate candidate and release source.
+- `npm run release-check` additionally requires the contract state `released` and the exact `v{contractVersion}` tag in `GITHUB_REF_NAME`.
+- Consumers pin a version tag and open their own update PRs. This repository never deploys the apps.
 
 ## Safety boundaries
 

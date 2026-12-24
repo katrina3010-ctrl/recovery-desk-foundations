@@ -71,19 +71,20 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
     const [key, name, repository, sourcePath, url, role] = expected;
     if (service.key !== key || service.name !== name || service.repository !== repository || service.sourcePath !== sourcePath || service.url !== url || service.role !== role) fail(`${key}: service identity, role, repository, source path or production URL differs from the approved map.`);
   }
-  const markHash = createHash('sha256').update(mark).digest('hex');
+  const normalisedMark = Buffer.isBuffer(mark) ? mark.toString('utf8').replace(/\r\n/g, '\n') : mark.replace(/\r\n/g, '\n');
+  const markHash = createHash('sha256').update(normalisedMark).digest('hex');
   if (markHash !== '938f79e243b6c66382848f8c40132856fb49a2f62b528ce0d98e81c55738b436') fail('Canonical mark artwork differs from the reviewed SVG.');
   for (const [name, value] of Object.entries(contract.brand?.colours ?? {})) {
     if (!/^#[0-9a-f]{6}$/i.test(value)) fail(`Invalid colour token: ${name}.`);
   }
-  if (css !== renderCoreCss(contract)) fail('core.css is not the exact generated output of contract.json; extra or overridden token values are not allowed.');
+  if (css.replace(/\r\n/g, '\n') !== renderCoreCss(contract)) fail('core.css is not the exact generated output of contract.json; extra or overridden token values are not allowed.');
   return errors;
 }
 
 async function main() {
   const contract = JSON.parse(await readFile(path.join(root, 'brand', 'contract.json'), 'utf8'));
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  const css = await readFile(path.join(root, 'brand', 'core.css'), 'utf8');
+  const css = (await readFile(path.join(root, 'brand', 'core.css'), 'utf8')).replace(/\r\n/g, '\n');
   const safeMarkPath = resolveMarkPath(contract.brand?.mark);
   if (!safeMarkPath) {
     console.error('Foundations check failed (1):');
