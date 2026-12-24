@@ -44,6 +44,8 @@ export function verifyContract({ contract, packageJson, css, mark, releaseReques
   }
   if (contract.company?.displayName !== 'Recovery Desk' || contract.company?.legalName !== 'REKLAW GROUP PTY LTD' || contract.company?.tradingAs !== 'Recovery Desk') fail('Company identity fields differ from the approved public identity.');
   if (contract.company?.locale !== 'en-AU') fail('Company language must be Australian English.');
+  if (Object.keys(contract.brand?.colours ?? {}).length !== requiredColourKeys.length) fail('Colour token set contains missing or unapproved keys.');
+  if (Object.keys(contract.brand?.type ?? {}).length !== requiredTypeKeys.length) fail('Type token set contains missing or unapproved keys.');
   for (const key of requiredColourKeys) if (!Object.hasOwn(contract.brand?.colours ?? {}, key)) fail(`Required colour token is missing: ${key}.`);
   for (const key of requiredTypeKeys) {
     if (contract.brand?.type?.[key] !== expectedTypeStacks[key]) fail(`Type token ${key} differs from the approved font stack.`);

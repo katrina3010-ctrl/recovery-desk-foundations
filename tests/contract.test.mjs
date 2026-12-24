@@ -29,6 +29,12 @@ test('CSS syntax in a font stack is rejected before rendering', () => {
   assert.ok(errors.some(error => error.includes('approved font stack')));
 });
 
+test('unapproved brand tokens are rejected', () => {
+  const changed = structuredClone(contract);
+  changed.brand.colours.debug = '#000000';
+  assert.ok(verifyContract({ ...base, contract: changed }).some(error => error.includes('unapproved keys')));
+});
+
 test('an extra CSS override fails the generated-output check', () => {
   const changedCss = `${css}:root { --rd-teal: #c0482c; }\n`;
   assert.ok(verifyContract({ ...base, css: changedCss }).some(error => error.includes('exact generated output')));
