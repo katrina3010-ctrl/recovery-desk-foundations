@@ -2,11 +2,13 @@
 
 ## Current state
 
-Product, HQ, Website and Company Hub do not yet consume this source. Product/HQ/Website have similar but separately maintained marks and tokens; Hub is a second Vercel project inside the Website repository. The current verified production commits do not prove shared source wiring. Foundations v1.1.0 adds the canonical app icons.
+The four public services are Product, HQ, Website and Company Hub. Product, HQ and Website/Hub each consume Foundations through a pinned, checked-in copy and a focused consumer PR. Website and Hub share one Git repository but have separate Vercel builds. A passing consumer check proves that source tree's pin and guard; it does not prove that its PR is merged or production has deployed it.
+
+Readiness Centre is a fifth, private owner workspace. It also pins and checks the same Foundations release, but it is deliberately not listed as a public service in `brand/contract.json` and must never be included in public service links or customer packs.
 
 ## Required consumer contract
 
-Each app pins one released Foundations version and records its contract version and source commit in generated build metadata. The app build must generate or validate its logo, app icons and core token inputs from that exact version. A stale or edited generated copy must fail the app's existing check before deployment. Foundations provides brand values only; each app keeps its own light/dark theme behaviour and sets `color-scheme` itself.
+Each consumer pins one released Foundations version and source commit in a lock file and checks every vendored Foundation file against its recorded hash. Build checks must verify the visible shared logo/icon and the complete light-theme mappings used by that app. A stale or edited copy must fail before deployment. Do not claim runtime metadata or atomic deployment unless those mechanisms are added and evidenced. Foundations provides brand values and shared public facts only; each app keeps its own screens, workflows, light/dark behaviour and security policy.
 
 App-specific screens, customer/tenant branding, case workflows, security policy, copy and deployment settings remain owned by each app. The shared contract controls Recovery Desk corporate identity and common facts only.
 
@@ -14,10 +16,10 @@ App-specific screens, customer/tenant branding, case workflows, security policy,
 
 1. Propose and review a change to this repository.
 2. Release a version only after `npm test` passes and the visual mark and token preview are reviewed.
-3. A scheduled update workflow in each consumer repo checks the latest semantic version tag, generates the pinned outputs and opens an app-local PR with that repo's `GITHUB_TOKEN`.
+3. A scheduled update workflow in each consumer repo verifies the latest semantic version tag and its commit before opening an app-local PR with that repo's `GITHUB_TOKEN`.
 4. Each PR runs that app's own build, browser, accessibility and security checks. Website and Hub share one consumer repo but keep separate Vercel builds.
-5. Merge and deploy each app separately after its checks pass.
-6. Verify each live app uses the exact approved contract version and update HQ's official launch register.
+5. Merge and deploy each app separately after its checks pass. A multi-repository release is not atomic; keep its rollout register explicit while consumers are at different versions.
+6. Verify each live app uses the exact approved contract version and update HQ's official launch register. A local pin or green preview is not production evidence.
 
 No runtime fetches, no bulk copying, no direct production push, and no auto-deploy from the Foundations repository.
 
