@@ -6,7 +6,7 @@ The four apps remain separate products and deployments. Their screens and custom
 
 ## Status
 
-Foundations v1.0.0 is released. v1.1.0 is a candidate that adds the shared, verified app icon set. Product, HQ, Website and Company Hub are not yet wired to either release. Do not claim app-wide synchronisation until every consumer has a pinned version and drift checks.
+Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub are not yet wired to either release. Do not claim app-wide synchronisation until every consumer has a pinned version and drift checks.
 
 ## Proposed source files
 
