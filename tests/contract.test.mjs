@@ -17,13 +17,13 @@ test('shared Recovery Desk contract validates without network access', () => {
   assert.deepEqual(verifyContract(base), []);
 });
 
-test('Paper and Ink values match the approved Recovery Desk design source', () => {
+test('Fresh white values match the palette the owner asked for (27 December 2026)', () => {
   assert.deepEqual(contract.brand.colours, {
     teal:'#1f7d5c', tealLight:'#2f9b72', tealInk:'#17543e', tealDeep:'#123a2c',
-    ink:'#26241d', nearBlack:'#14130d', white:'#ffffff', paper:'#f3eee3', surface:'#fbf9f2', surfaceAlt:'#f1ebdf',
-    line:'#e7e0d0', lineStrong:'#8a7f63', ruleRest:'#6f685a', muted:'#5f5a4e', muted2:'#64604f', slate:'#857f6f',
+    ink:'#16201d', nearBlack:'#0d1412', white:'#ffffff', paper:'#f4f8f7', surface:'#ffffff', surfaceAlt:'#ecf3f1',
+    line:'#dfe8e5', lineStrong:'#728a83', ruleRest:'#5c6f69', muted:'#4f5d59', muted2:'#56655f', slate:'#72847e',
     rail:'#17130d', railSage:'#8fb4ae', railAmber:'#f2d68a', railCoral:'#f2b6a4', railDanger:'#f2927f',
-    paperBloom:'#fbf7ee', panelEdge:'#d9d0bd', paleTeal:'#e3efe9', okBg:'#e3efe9', okInk:'#17543e',
+    paperBloom:'#fbfdfd', panelEdge:'#d3e0dc', paleTeal:'#e3efe9', okBg:'#e3efe9', okInk:'#17543e',
     gold:'#bf7a30', goldDeep:'#8a5618', coral:'#c06a4a', coralDeep:'#8a3b22', coralBg:'#f8e9da', coralLine:'#e6c6ad',
     danger:'#c0482c', dangerDeep:'#a4381e', dangerBg:'#f6dbd2', dangerLine:'#e8c3b2',
   });
@@ -96,5 +96,5 @@ test('candidate contract cannot pass the release gate', () => {
 
 test('a released contract rejects a mismatched version tag', () => {
   const errors = verifyContract({ ...base, releaseRequested: true, releaseTag: 'v1.0.1' });
-  assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.2.0')));
+  assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.3.0')));
 });
