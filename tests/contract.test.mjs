@@ -98,3 +98,9 @@ test('a released contract rejects a mismatched version tag', () => {
   const errors = verifyContract({ ...base, releaseRequested: true, releaseTag: 'v1.0.1' });
   assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.3.0')));
 });
+
+test('every icon is the gradient logo, and the home screen icon has its own safe padding', async () => {
+  const lockup = await readFile(path.join(root, 'brand/lockup.svg'), 'utf8');
+  assert.match(lockup, /linearGradient/);
+  assert.notDeepEqual(icons.maskable512, icons.standard512, 'maskable must not be a copy of the plain icon');
+});

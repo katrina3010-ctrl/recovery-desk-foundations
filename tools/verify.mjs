@@ -11,9 +11,16 @@ const requiredIconPaths = {
   maskable512: 'brand/icon-maskable-512.png',
 };
 const expectedIconHashes = {
-  standard192: 'a97d28b6faeb74c63a37e31d1f98cf4b802452518a5934236548e1b2d5222e94',
-  standard512: 'c75784d292e9f6b7dc807d58eb6cd9d030b8fb35d217fe58c55cb243e4cc44be',
-  maskable512: 'c75784d292e9f6b7dc807d58eb6cd9d030b8fb35d217fe58c55cb243e4cc44be',
+  standard192: '1cd351e3f318f6463b9781ccac7e690b8e00cede5d74d7d4304229919227b6bb',
+  standard512: '7a755f3b4530fc42d8189f23f3031a7b7bb9b08246a33fb52de264d15eff4b37',
+  maskable512: 'f103240bb8fee8f49c225e807359c92c9fd438777334bb8419a9f985772b9c1d',
+};
+// The one logo and every icon drawn from it (tools/build-icons.mjs). A changed byte fails the check.
+export const logoFiles = {
+  'lockup.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
+  'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
+  'apple-touch-icon.png': '07e2399c1777f46ef7d260b46236c6dd9f949d2a78bcd2c1c96a41bcd64756a5',
+  'favicon.ico': '30c82bc99105f349a50a0ac36fcbfb305d5f33a92c90b63bc452a56ddc4b74d9',
 };
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'lineStrong', 'ruleRest', 'muted', 'muted2', 'slate', 'rail', 'railSage', 'railAmber', 'railCoral', 'railDanger', 'paperBloom', 'panelEdge', 'paleTeal', 'okBg', 'okInk', 'gold', 'goldDeep', 'coral', 'coralDeep', 'coralBg', 'coralLine', 'danger', 'dangerDeep', 'dangerBg', 'dangerLine'];
 const requiredTypeKeys = ['body', 'display', 'data'];
@@ -93,7 +100,7 @@ export function verifyContract({ contract, packageJson, css, mark, icons = {}, r
   }
   const normalisedMark = Buffer.isBuffer(mark) ? mark.toString('utf8').replace(/\r\n/g, '\n') : mark.replace(/\r\n/g, '\n');
   const markHash = createHash('sha256').update(normalisedMark).digest('hex');
-  if (markHash !== '938f79e243b6c66382848f8c40132856fb49a2f62b528ce0d98e81c55738b436') fail('Canonical mark artwork differs from the reviewed SVG.');
+  if (markHash !== '02ac6035b223b8ebed055768cd76404728e201314825629f2252b18f7b11eb71') fail('Canonical mark artwork differs from the reviewed SVG.');
   for (const [name, expectedHash] of Object.entries(expectedIconHashes)) {
     if (!Buffer.isBuffer(icons[name]) || createHash('sha256').update(icons[name]).digest('hex') !== expectedHash) fail(`Canonical app icon differs from the reviewed asset: ${name}.`);
   }
@@ -134,6 +141,11 @@ async function main() {
     if (info?.isFile() && !info.isSymbolicLink() && info.size <= 2 * 1024 * 1024) icons[name] = await readFile(resolved);
   }
   const errors = verifyContract({ contract, packageJson, css, mark, icons, releaseRequested, releaseTag });
+  for (const [name, expectedHash] of Object.entries(logoFiles)) {
+    const bytes = await readFile(path.join(root, 'brand', name)).catch(() => null);
+    const clean = bytes && /\.svg$/.test(name) ? bytes.toString('utf8').replace(/\r\n/g, '\n') : bytes;
+    if (!clean || createHash('sha256').update(clean).digest('hex') !== expectedHash) errors.push(`Logo file differs from the reviewed asset: ${name}.`);
+  }
   if (errors.length) {
     console.error(`Foundations check failed (${errors.length}):`);
     for (const error of errors) console.error(`- ${error}`);

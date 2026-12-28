@@ -28,3 +28,7 @@ Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub
 - Never fetch brand assets at runtime. Consume a pinned release during build.
 - Brand releases create review PRs, never automatic production deployments.
 - Keep design rules aligned without forcing identical screen layouts across different app roles.
+
+## The one logo (v1.4.0)
+
+`brand/lockup.svg` is the only logo. Every icon is drawn from it with `node tools/build-icons.mjs`; never edit an icon by hand. Each app copies these files and its build check fails if any byte differs.
