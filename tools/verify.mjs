@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const canonicalMarkPath = 'brand/recovery-desk-mark.svg';
+const canonicalMarkPath = 'brand/lockup.svg';
 const requiredIconPaths = {
   standard192: 'brand/icon-192.png',
   standard512: 'brand/icon-512.png',
@@ -17,6 +17,7 @@ const expectedIconHashes = {
 };
 // The one logo and every icon drawn from it (tools/build-icons.mjs). A changed byte fails the check.
 export const logoFiles = {
+  'og-image.png': '37555faf8f95a059405851c638d67b5972449d4f7b61c26a8b26d579f9927a5b',
   'lockup.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
   'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
   'apple-touch-icon.png': '07e2399c1777f46ef7d260b46236c6dd9f949d2a78bcd2c1c96a41bcd64756a5',
@@ -100,7 +101,7 @@ export function verifyContract({ contract, packageJson, css, mark, icons = {}, r
   }
   const normalisedMark = Buffer.isBuffer(mark) ? mark.toString('utf8').replace(/\r\n/g, '\n') : mark.replace(/\r\n/g, '\n');
   const markHash = createHash('sha256').update(normalisedMark).digest('hex');
-  if (markHash !== '02ac6035b223b8ebed055768cd76404728e201314825629f2252b18f7b11eb71') fail('Canonical mark artwork differs from the reviewed SVG.');
+  if (markHash !== '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a') fail('Canonical mark artwork differs from the reviewed SVG.');
   for (const [name, expectedHash] of Object.entries(expectedIconHashes)) {
     if (!Buffer.isBuffer(icons[name]) || createHash('sha256').update(icons[name]).digest('hex') !== expectedHash) fail(`Canonical app icon differs from the reviewed asset: ${name}.`);
   }

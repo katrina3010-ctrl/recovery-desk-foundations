@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.4.0",
+  "contractVersion": "1.5.0",
   "status": "released",
   "company": {
     "displayName": "Recovery Desk",
@@ -9,7 +9,7 @@
     "locale": "en-AU"
   },
   "brand": {
-    "mark": "brand/recovery-desk-mark.svg",
+    "mark": "brand/lockup.svg",
     "icons": {
       "standard192": "brand/icon-192.png",
       "standard512": "brand/icon-512.png",
