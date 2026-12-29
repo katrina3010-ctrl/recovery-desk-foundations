@@ -11,7 +11,7 @@ Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub
 ## Proposed source files
 
 - `brand/contract.json` — versioned core tokens, name and approved service URLs.
-- `brand/recovery-desk-mark.svg` — canonical reusable mark artwork.
+- `brand/lockup.svg` — the one master logo. See `brand/BRAND.md`.
 - `brand/icon-192.png`, `brand/icon-512.png`, `brand/icon-maskable-512.png` — exact original Product and desktop icon artwork, byte-checked by the release gate. The maskable icon keeps the mark inside the safe area.
 - `tools/verify.mjs` — source integrity and output checks.
 

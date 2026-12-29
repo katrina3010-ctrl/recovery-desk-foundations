@@ -69,7 +69,7 @@ test('changed app icon bytes fail the contract check', () => {
 });
 
 test('mark paths cannot leave the canonical brand directory', () => {
-  assert.equal(resolveMarkPath('brand/recovery-desk-mark.svg') !== null, true);
+  assert.equal(resolveMarkPath('brand/lockup.svg') !== null, true);
   assert.equal(resolveMarkPath('../../../../dev/zero'), null);
   assert.equal(resolveMarkPath('brand/alternate.svg'), null);
 });
@@ -96,7 +96,7 @@ test('candidate contract cannot pass the release gate', () => {
 
 test('a released contract rejects a mismatched version tag', () => {
   const errors = verifyContract({ ...base, releaseRequested: true, releaseTag: 'v1.0.1' });
-  assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.4.0')));
+  assert.ok(errors.some(error => error.includes('requires the exact Git tag v1.5.0')));
 });
 
 test('every icon is the gradient logo, and the home screen icon has its own safe padding', async () => {
