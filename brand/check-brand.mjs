@@ -3,8 +3,12 @@
 // or when a web app manifest points at an icon that is not part of the master set.
 // A site with an app-icons/<app>/ folder uses that app's own tab, phone and taskbar icons.
 // Those files are checked just as strictly, against the hashes below. Everything in brand/ stays the master.
+//
+// Browsers keep a page's icon for days and never ask for it again at the same address. So every icon a page or manifest
+// names must carry the first 8 letters of that picture's own fingerprint, like /app-icons/hq/favicon.ico?v=8a85a555.
+// A changed picture then always has a new address. To put the right addresses in: node brand/check-brand.mjs --fix
 import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +24,7 @@ const appIcons = {
     'icon-maskable-192.png': 'bf9c8917b83a3f3e83b189dc34538595ce9de072264e122b6e44a2179eab0def',
     'icon-maskable-512.png': 'fed43a0d12f61d1a758b3fd76975c2964d204bf76a9200814e6c2d3b534d093d',
     'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
-    'favicon.ico': 'ba12e14992b3a3896bd321215eab90ec1793dfbcf2ef2488df0f87d9b8a75f6e',
+    'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
   },
   website: {
     'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
@@ -29,7 +33,7 @@ const appIcons = {
     'icon-maskable-192.png': 'bf9c8917b83a3f3e83b189dc34538595ce9de072264e122b6e44a2179eab0def',
     'icon-maskable-512.png': 'fed43a0d12f61d1a758b3fd76975c2964d204bf76a9200814e6c2d3b534d093d',
     'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
-    'favicon.ico': 'ba12e14992b3a3896bd321215eab90ec1793dfbcf2ef2488df0f87d9b8a75f6e',
+    'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
   },
   hub: {
     'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
@@ -38,7 +42,7 @@ const appIcons = {
     'icon-maskable-192.png': 'bf9c8917b83a3f3e83b189dc34538595ce9de072264e122b6e44a2179eab0def',
     'icon-maskable-512.png': 'fed43a0d12f61d1a758b3fd76975c2964d204bf76a9200814e6c2d3b534d093d',
     'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
-    'favicon.ico': 'ba12e14992b3a3896bd321215eab90ec1793dfbcf2ef2488df0f87d9b8a75f6e',
+    'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
   },
   hq: {
     'icon.svg': '8c1b1c8f8d4d70d9e0bb34c1ebeaa82ac2bf1f510ea39265b668f72ff188cd2a',
@@ -47,7 +51,7 @@ const appIcons = {
     'icon-maskable-192.png': 'd2b58a53d4f6b9882df2b756a4498b6810faf11bb6a714e9362db196209931da',
     'icon-maskable-512.png': 'd4bb1588b1b15b65fe1a5694a2b687eef52b56997f409c21c93395ce2a4cd914',
     'apple-touch-icon.png': 'f4b25027eca84fd24094081ce01b55b25084b2a39df6b45d718bf971c228a695',
-    'favicon.ico': 'b415c2236649073875e3a22268ba235d9e8db4bfc65be1501b2cd92562a43344',
+    'favicon.ico': '8a85a555f72ce469b81939a87c7eab61ec30a6c59d386dc0cce954efb2af6779',
   },
   readiness: {
     'icon.svg': '4c12faafb6a32b18ec6b1ebd472a785b45414fe6bea6325305af4ee603941f28',
@@ -56,7 +60,7 @@ const appIcons = {
     'icon-maskable-192.png': '6501a5679273aacead24d733d6211829cfe6eea0721022cc2826584567460f0b',
     'icon-maskable-512.png': '22305bdd5553f388e8c7358cee5da4306e992afa46553b19b33c53d9c93a6989',
     'apple-touch-icon.png': 'e8b88b5580f3b6b48e472c6f4d7fcaae27d8c7d77588b137fd45058ad206ed6c',
-    'favicon.ico': 'be63cd5db75d98e85328f54a39e04b1411baf48d175f946a04feb7831b833d7d',
+    'favicon.ico': 'fc6d18cccf62816c8a8d3ad8eb87c84cd0a54556bd922b665b89daa993252faa',
   },
 };
 const looksLikeBrand = /(logo|lockup|favicon|icon|swoosh|mark|og-image)[^/]*\.(svg|png|ico|jpe?g|webp)$/i;
@@ -102,15 +106,57 @@ for (const file of all) {
     if (createHash('sha256').update(bytes).digest('hex') !== (own[name] ?? pins[`brand/${name}`])) problems.push(own[name] ? `${shown} differs from the approved ${app} icon` : `${shown} differs from the master`);
     checked++;
   } else if (looksLikeBrand.test(name)) problems.push(`${shown} is an extra logo or icon file; only the master set is allowed`);
-  if (name.endsWith('.webmanifest')) {
-    for (const icon of JSON.parse(await readFile(file, 'utf8')).icons ?? []) {
-      const base = path.posix.basename(icon.src);
-      if (app ? !(icon.src.replace(/^\//, '') === `app-icons/${app}/${base}` && Object.hasOwn(appIcons[app], base)) : !names.includes(base)) problems.push(`${shown} points at ${icon.src}, which is not ${app ? `an approved ${app}` : 'a master'} icon`);
-      // A full square icon is only for phones, which crop it. Offered as an ordinary icon it shows as a flat square on a computer.
-      if ((icon.purpose ?? 'any') !== (base.includes('maskable') ? 'maskable' : 'any')) problems.push(`${shown} gives ${icon.src} the wrong purpose`);
-    }
+}
+
+// Pages a customer opens keep the company's green icon, whichever app they are in.
+const customerPages = ['sign.html'];
+const fix = process.argv.includes('--fix');
+const sizesOf = base => base.match(/-(\d+)\.png$/)?.[1];
+const everyIcon = ['icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
+let addresses = 0;
+for (const file of all) {
+  const shown = path.relative(root, file).replaceAll('\\', '/'), name = path.basename(file);
+  // A build tool sits outside the site it writes, so it follows the one site there is.
+  const app = appFor(file) ?? (sites.size === 1 ? [...sites.values()][0] : null);
+  if (!app && name.endsWith('.webmanifest')) for (const icon of JSON.parse(await readFile(file, 'utf8')).icons ?? []) {
+    if (!names.includes(path.posix.basename(icon.src.split('?')[0]))) problems.push(`${shown} points at ${icon.src}, which is not a master icon`);
   }
+  if (name === 'check-brand.mjs' || !app || !/\.(html|webmanifest|mjs|js|py)$/.test(name)) continue;
+  const text = await readFile(file, 'utf8');
+  const green = customerPages.includes(name);
+  const address = (old, base) => {
+    const hash = green ? pins[`brand/${base}`] : appIcons[app][base];
+    return hash && `${/^(\/|\.\/)?/.exec(old)[0]}${green ? 'brand' : `app-icons/${app}`}/${base}?v=${hash.slice(0, 8)}`;
+  };
+  let now = text;
+  const check = (old, base) => {
+    const right = address(old, base); addresses++;
+    if (old === right) return old;
+    if (!right) problems.push(`${shown} names ${old}, which is not an approved icon`);
+    else if (!fix) problems.push(`${shown} names ${old}, but the address must be ${right}`);
+    return right ?? old;
+  };
+  if (name.endsWith('.webmanifest')) {
+    const icons = JSON.parse(text).icons ?? [];
+    for (const icon of icons) {
+      const base = path.posix.basename(icon.src.split('?')[0]), size = sizesOf(base);
+      now = now.replace(`"${icon.src}"`, `"${check(icon.src, base)}"`);
+      // A full square icon is only for phones, which crop it. Offered as an ordinary icon it shows as a flat square on a computer.
+      if (icon.purpose !== (base.includes('maskable') ? 'maskable' : 'any') || icon.sizes !== `${size}x${size}` || icon.type !== 'image/png') problems.push(`${shown} gives ${icon.src} the wrong purpose, size or type`);
+    }
+    if (icons.map(icon => path.posix.basename(icon.src.split('?')[0])).join() !== everyIcon.join()) problems.push(`${shown} must list ${everyIcon.join(', ')}`);
+  } else {
+    const kinds = new Set();
+    now = text.replace(/<link\b[^>]*\brel="(shortcut icon|icon|apple-touch-icon)"[^>]*>/g, (tag, kind) => tag.replace(/\bhref="([^"]*)"/, (all, old) => {
+      const base = { 'shortcut icon': 'favicon.ico', 'apple-touch-icon': 'apple-touch-icon.png' }[kind] ?? path.posix.basename(old.split('?')[0]);
+      kinds.add(kind);
+      return `href="${check(old, base)}"`;
+    }));
+    // A page that names no icon gets /favicon.ico, an address that never changes.
+    if (/<head[\s>]/i.test(text) && name.endsWith('.html') && !kinds.has('icon') && !kinds.has('shortcut icon')) problems.push(`${shown} does not name its icon`);
+  }
+  if (fix && now !== text) { await writeFile(file, now); console.log(`Put the right icon address in ${shown}`); }
 }
 if (!checked) problems.push('no brand files were found to check');
 if (problems.length) { console.error(`Brand check failed:\n- ${problems.join('\n- ')}`); process.exitCode = 1; }
-else console.log(`Brand check passed: ${checked} logo and icon files match the master.`);
+else console.log(`Brand check passed: ${checked} logo and icon files match the master, and ${addresses} icon addresses are right.`);

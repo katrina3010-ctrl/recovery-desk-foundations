@@ -10,10 +10,14 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const apps = ['product', 'website', 'hq', 'hub', 'readiness'];
 const lockup = readFileSync(path.join(root, 'brand/lockup.svg'), 'utf8').replace(/\r\n/g, '\n').trim();
-const icon = (app, name) => ({ src: `/app-icons/${app}/${name}.png`, sizes: '512x512', type: 'image/png', purpose: name.includes('maskable') ? 'maskable' : 'any' });
+const print = (app, name) => createHash('sha256').update(readFileSync(path.join(root, app === 'brand' ? 'brand' : `app-icons/${app}`, name))).digest('hex').slice(0, 8);
+const address = (app, name) => `/app-icons/${app}/${name}?v=${print(app, name)}`;
+const four = app => ['icon-192', 'icon-512', 'icon-maskable-192', 'icon-maskable-512'].map(name => { const size = name.match(/\d+$/)[0]; return { src: address(app, `${name}.png`), sizes: `${size}x${size}`, type: 'image/png', purpose: name.includes('maskable') ? 'maskable' : 'any' }; });
+const page = (ico, png, apple) => `<html><head><link rel="shortcut icon" href="${ico}"><link rel="icon" type="image/png" sizes="192x192" href="${png}"><link rel="apple-touch-icon" href="${apple}"></head></html>`;
+const goodPage = page(address('hq', 'favicon.ico'), address('hq', 'icon-192.png'), address('hq', 'apple-touch-icon.png'));
 
 // A pretend app: the pinned master files plus one app's icons, checked by its own copy of the gate.
-function site(change = () => {}) {
+function site(change = () => {}, args = [], after = () => {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'rd-gate-'));
   cpSync(path.join(root, 'brand'), path.join(dir, 'brand'), { recursive: true });
   cpSync(path.join(root, 'app-icons/hq'), path.join(dir, 'app-icons/hq'), { recursive: true });
@@ -26,9 +30,11 @@ function site(change = () => {}) {
   }
   writeFileSync(path.join(dir, 'brand/foundations.lock.json'), JSON.stringify({ files }));
   const manifest = icons => writeFileSync(path.join(dir, 'manifest.webmanifest'), JSON.stringify({ icons }));
-  manifest([icon('hq', 'icon-512'), icon('hq', 'icon-maskable-512')]);
+  manifest(four('hq'));
+  writeFileSync(path.join(dir, 'index.html'), goodPage);
   change(dir, manifest);
-  const run = spawnSync(process.execPath, [path.join(dir, 'brand/check-brand.mjs')], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [path.join(dir, 'brand/check-brand.mjs'), ...args], { encoding: 'utf8' });
+  after(dir);
   rmSync(dir, { recursive: true, force: true });
   return { ok: run.status === 0, text: run.stdout + run.stderr };
 }
@@ -46,11 +52,32 @@ test('every app icon is the one logo with only the tile colour changed', () => {
   assert.equal(new Set(seen.values()).size, 3, 'HQ and Readiness each have their own colour');
 });
 
-test('each Windows icon holds all six sizes', () => {
-  for (const app of apps) {
-    const bytes = readFileSync(path.join(root, 'app-icons', app, 'favicon.ico'));
-    const sizes = Array.from({ length: bytes.readUInt16LE(4) }, (_, i) => bytes[6 + 16 * i] || 256);
-    assert.deepEqual(sizes, [16, 24, 32, 48, 64, 256]);
+// Every small picture inside a Windows icon, as rows of [red, green, blue, seen].
+function pictures(app) {
+  const bytes = readFileSync(path.join(root, 'app-icons', app, 'favicon.ico'));
+  return Array.from({ length: bytes.readUInt16LE(4) }, (_, i) => {
+    const at = 6 + 16 * i, size = bytes[at] || 256, from = bytes.readUInt32LE(at + 12);
+    if (size === 256) return { size };
+    return { size, at: (x, y) => { const p = from + 40 + ((size - 1 - y) * size + x) * 4; return [bytes[p + 2], bytes[p + 1], bytes[p], bytes[p + 3]]; } };
+  });
+}
+
+test('each Windows icon holds every size Windows and Chrome ask for', () => {
+  for (const app of apps) assert.deepEqual(pictures(app).map(p => p.size), [16, 20, 24, 32, 40, 48, 64, 256]);
+});
+
+test('every small size has the same gap, corners and shape in all five apps, and its own colour', () => {
+  const shapes = {};
+  for (const app of apps) for (const { size, at } of pictures(app).filter(p => p.size <= 48)) {
+    const seen = Array.from({ length: size }, (_, y) => Array.from({ length: size }, (_, x) => at(x, y)[3]));
+    const gap = Math.max(1, Math.round(size * 0.05)), mid = size >> 1, last = size - 1;
+    for (const [x, y] of [[mid, gap - 1], [gap - 1, mid], [mid, last - gap + 1], [last - gap + 1, mid]]) assert.equal(seen[y][x], 0, `${app} ${size}: clear gap`);
+    for (const [x, y] of [[mid, gap], [gap, mid], [mid, last - gap], [last - gap, mid]]) assert.equal(seen[y][x], 255, `${app} ${size}: sharp edge`);
+    assert.equal(seen[gap][gap], 0, `${app} ${size}: round corner`);
+    const text = JSON.stringify(seen); shapes[size] ??= text; assert.equal(text, shapes[size], `${app} ${size}: same shape as the others`);
+    const [r, g, b] = at(Math.floor(size * 0.8), Math.floor(size * 0.7));
+    const colour = g > r + 15 && g > b + 15 ? 'green' : b > r + 50 ? 'blue' : b > g && g > r ? 'grey' : 'other';
+    assert.equal(colour, { hq: 'blue', readiness: 'grey' }[app] ?? 'green', `${app} ${size}`);
   }
 });
 
@@ -72,7 +99,24 @@ test('the gate stops every way an odd icon could get in', () => {
   stops(dir => cpSync(path.join(root, 'app-icons/hub'), path.join(dir, 'app-icons/hub'), { recursive: true }), /more than one app/);
   stops(dir => { mkdirSync(path.join(dir, 'app-icons/other')); writeFileSync(path.join(dir, 'app-icons/other/x.png'), 'x'); }, /not in an approved/);
   stops(dir => cpSync(path.join(root, 'app-icons/hq/icon-192.png'), path.join(dir, 'brand/icon-192.png')), /differs from the master/);
-  stops((dir, manifest) => manifest([{ ...icon('hq', 'icon-maskable-512'), purpose: 'any' }]), /wrong purpose/);
-  stops((dir, manifest) => manifest([{ ...icon('hq', 'icon-512'), purpose: 'any maskable' }]), /wrong purpose/);
-  stops((dir, manifest) => manifest([{ src: '/brand/icon-512.png', purpose: 'any' }]), /not an approved hq icon/);
+  const first = change => (dir, manifest) => manifest(four('hq').map((icon, i) => (i ? icon : { ...icon, ...change })));
+  stops(first({ purpose: 'any maskable' }), /wrong purpose/);
+  stops(first({ sizes: '512x512' }), /wrong purpose, size or type/);
+  stops(first({ src: '/brand/icon-192.png' }), /address must be/);
+  stops((dir, manifest) => manifest(four('hq').slice(1)), /must list/);
+});
+
+test('a page can only name an icon at an address that carries its picture, and --fix puts it in', () => {
+  const write = text => dir => writeFileSync(path.join(dir, 'index.html'), text);
+  const stops = (text, words) => { const result = site(write(text)); assert.ok(!result.ok); assert.match(result.text, words); };
+  const old = page('/favicon.ico', '/app-icons/hq/icon-192.png', '/apple-touch-icon.png');
+  stops(old, /names \/favicon\.ico, but the address must be \/app-icons\/hq\/favicon\.ico\?v=/);
+  stops(goodPage.replace(/\?v=\w+/, '?v=00000000'), /address must be/);
+  stops(goodPage.replaceAll('/hq/', '/hub/'), /address must be/);
+  stops('<html><head></head></html>', /does not name its icon/);
+  const fixed = site(write(old), ['--fix'], dir => assert.equal(readFileSync(path.join(dir, 'index.html'), 'utf8'), goodPage));
+  assert.ok(fixed.ok, fixed.text);
+  const customer = page(...['favicon.ico', 'icon-192.png', 'apple-touch-icon.png'].map(name => `brand/${name}?v=${print('brand', name)}`));
+  const green = site(dir => writeFileSync(path.join(dir, 'sign.html'), customer));
+  assert.ok(green.ok, green.text);
 });
