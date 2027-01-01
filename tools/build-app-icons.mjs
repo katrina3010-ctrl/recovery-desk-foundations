@@ -12,14 +12,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sharp = createRequire(path.join(process.env.SHARP_FROM || root, 'x.js'))('sharp');
 const lockup = (await readFile(path.join(root, 'brand/lockup.svg'), 'utf8')).replace(/\r\n/g, '\n').trim();
 
-// Top left, middle and bottom right of the tile. Product and Website are what customers see, so both keep the
-// logo's own emerald. The others have a colour each.
+// Top left, middle and bottom right of the tile. Product, Website and Hub are what the public sees, so they keep
+// the logo's own emerald. HQ and Readiness have a colour each.
 const emerald = ['#2fb285', '#1f7d5c', '#123a2c'];
 const tiles = {
   product: emerald,
   website: emerald,
+  hub: emerald,
   hq: ['#4a86dc', '#2458a6', '#122f5e'],
-  hub: ['#a577c9', '#7a4a9e', '#3c2152'],
   readiness: ['#8a9fb0', '#56697a', '#27333e'],
 };
 const swap = (text, from, to) => {
