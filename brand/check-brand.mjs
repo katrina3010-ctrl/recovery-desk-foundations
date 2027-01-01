@@ -31,6 +31,15 @@ const appIcons = {
     'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
     'favicon.ico': 'ba12e14992b3a3896bd321215eab90ec1793dfbcf2ef2488df0f87d9b8a75f6e',
   },
+  hub: {
+    'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
+    'icon-192.png': '4ebb12d10bfd70052f7f37dac1e162453b33165bdb630ce812b6d51602489c8e',
+    'icon-512.png': '498434ebb57cef128c5b7696088d168edf9619687a0a2f4a03510a01ae7756b9',
+    'icon-maskable-192.png': 'bf9c8917b83a3f3e83b189dc34538595ce9de072264e122b6e44a2179eab0def',
+    'icon-maskable-512.png': 'fed43a0d12f61d1a758b3fd76975c2964d204bf76a9200814e6c2d3b534d093d',
+    'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
+    'favicon.ico': 'ba12e14992b3a3896bd321215eab90ec1793dfbcf2ef2488df0f87d9b8a75f6e',
+  },
   hq: {
     'icon.svg': '8c1b1c8f8d4d70d9e0bb34c1ebeaa82ac2bf1f510ea39265b668f72ff188cd2a',
     'icon-192.png': '57290944f3b339797863769b14bcc57faf227e58cac5ee0afdf36416380d4cfe',
@@ -39,15 +48,6 @@ const appIcons = {
     'icon-maskable-512.png': 'd4bb1588b1b15b65fe1a5694a2b687eef52b56997f409c21c93395ce2a4cd914',
     'apple-touch-icon.png': 'f4b25027eca84fd24094081ce01b55b25084b2a39df6b45d718bf971c228a695',
     'favicon.ico': 'b415c2236649073875e3a22268ba235d9e8db4bfc65be1501b2cd92562a43344',
-  },
-  hub: {
-    'icon.svg': 'c375fbb42ffbf567b67f3d5c0b7ae6a55b5fae5b27398b2eee03fe49a8fb1690',
-    'icon-192.png': '3034956ca9d61f82bd94342116ebb028282261bff2447d9f02fda8b2cc078797',
-    'icon-512.png': 'ad3951dd42a63a268e7ad9d7919879b07e8e3dd200c4adea6ca73e83e7db12a4',
-    'icon-maskable-192.png': '4a26b0f29070923d5df871f2278648f8be11a34e5bd6908cb0823619701210a0',
-    'icon-maskable-512.png': 'b3a589107b28da01941e1f4e6ada8bc0a95776860900f4d7dcbdaeef8ab5b28e',
-    'apple-touch-icon.png': '2fde3618ef9ce31bb02e42bce115bfff36557ab5f08b4483196fd411be903436',
-    'favicon.ico': '310927b5437eaf7ee4378391d214b785ddb13f21ced04f492f2c69c298a906fb',
   },
   readiness: {
     'icon.svg': '4c12faafb6a32b18ec6b1ebd472a785b45414fe6bea6325305af4ee603941f28',

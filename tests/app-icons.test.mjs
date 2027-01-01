@@ -42,9 +42,8 @@ test('every app icon is the one logo with only the tile colour changed', () => {
     assert.equal(plain(svg), plain(lockup));
     seen.set(app, svg.trim());
   }
-  assert.equal(seen.get('product'), lockup, 'Product wears the logo as it is');
-  assert.equal(seen.get('website'), lockup, 'Website matches Product');
-  assert.equal(new Set(seen.values()).size, 4, 'HQ, Hub and Readiness each have their own colour');
+  for (const app of ['product', 'website', 'hub']) assert.equal(seen.get(app), lockup, `${app} wears the company logo as it is`);
+  assert.equal(new Set(seen.values()).size, 3, 'HQ and Readiness each have their own colour');
 });
 
 test('each Windows icon holds all six sizes', () => {
