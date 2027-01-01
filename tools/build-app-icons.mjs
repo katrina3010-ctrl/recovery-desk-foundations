@@ -1,7 +1,7 @@
 // Draws one icon set for each app into app-icons/<app>/. Run: node tools/build-app-icons.mjs
 // Every set is brand/lockup.svg with only the tile colour changed: same tile, same swoosh, same gold dot, same size.
 // Needs sharp available to Node (set SHARP_FROM to a folder that has it); nothing else.
-// After a change, copy the hashes this prints into brand/check-brand.mjs.
+// After a change, copy the hashes this prints into brand/check-brand.mjs (and favicon.ico's into tools/verify.mjs).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -35,8 +35,8 @@ const draw = (svg, size) => sharp(Buffer.from(swap(svg, 'viewBox="0 0 40 40"', `
 const png = (svg, size) => draw(svg, size).png({ compressionLevel: 9 }).toBuffer();
 
 // Windows icon: plain 32-bit pictures for the small sizes, which every part of Windows reads, and a PNG for 256.
-async function bitmap(svg, size) {
-  const pixels = await draw(svg, size).ensureAlpha().raw().toBuffer();
+async function bitmap(image, size) {
+  const pixels = await image.ensureAlpha().raw().toBuffer();
   const maskRow = Math.ceil(size / 32) * 4, head = Buffer.alloc(40), colour = Buffer.alloc(size * size * 4), mask = Buffer.alloc(maskRow * size);
   head.writeUInt32LE(40, 0); head.writeInt32LE(size, 4); head.writeInt32LE(size * 2, 8);
   head.writeUInt16LE(1, 12); head.writeUInt16LE(32, 14); head.writeUInt32LE(colour.length + mask.length, 20);
@@ -47,9 +47,21 @@ async function bitmap(svg, size) {
   }
   return Buffer.concat([head, colour, mask]);
 }
+// The small sizes. Same tile, corners, line and padding as the big icon, but the gap round the tile is a whole number of
+// pixels, so its edge is sharp. Without that, a 16 pixel icon has a faint outer edge, and Chrome stretches it on the taskbar.
+const SMALL = [16, 20, 24, 32, 40, 48];
+const onPixels = (svg, size) => {
+  const gap = Math.max(1, Math.round(size * 0.05)), tile = size - 2 * gap;
+  return swap(svg, 'viewBox="0 0 40 40"', `viewBox="${2 - gap * 36 / tile} ${2 - gap * 36 / tile} ${size * 36 / tile} ${size * 36 / tile}"`);
+};
+async function small(svg, size) {
+  const view = onPixels(svg, size);
+  return sharp(Buffer.from(swap(view, '<svg xmlns="http://www.w3.org/2000/svg" viewBox', `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox`)));
+}
 async function ico(svg) {
   const images = [];
-  for (const size of [16, 24, 32, 48, 64]) images.push({ size, data: await bitmap(svg, size) });
+  for (const size of SMALL) images.push({ size, data: await bitmap(await small(svg, size), size) });
+  images.push({ size: 64, data: await bitmap(draw(svg, 64), 64) });
   images.push({ size: 256, data: await png(svg, 256) });
   const head = Buffer.alloc(6 + 16 * images.length);
   head.writeUInt16LE(1, 2); head.writeUInt16LE(images.length, 4);
@@ -76,6 +88,8 @@ for (const [app, colours] of Object.entries(tiles)) {
     'apple-touch-icon.png': await png(square(svg, 1), 180),
     'favicon.ico': await ico(svg),
   };
+  // The green page icon is the same picture in every place it is used.
+  if (app === 'product') await writeFile(path.join(root, 'brand/favicon.ico'), files['favicon.ico']);
   console.log(`  ${app}: {`);
   for (const [name, data] of Object.entries(files)) {
     await writeFile(path.join(dir, name), data);

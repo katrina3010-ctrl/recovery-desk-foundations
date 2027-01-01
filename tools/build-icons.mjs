@@ -22,27 +22,12 @@ async function png(svg, size) {
   await page.setContent(`<style>html,body{margin:0}svg.root{display:block}</style>${svg.replace('<svg ', `<svg class="root" width="${size}" height="${size}" `)}`);
   return page.screenshot({ omitBackground: true });
 }
-function ico(images) {
-  const head = Buffer.alloc(6 + 16 * images.length);
-  head.writeUInt16LE(1, 2); head.writeUInt16LE(images.length, 4);
-  let offset = head.length;
-  images.forEach(({ size, data }, i) => {
-    const at = 6 + 16 * i;
-    head.writeUInt8(size, at); head.writeUInt8(size, at + 1);
-    head.writeUInt16LE(1, at + 4); head.writeUInt16LE(32, at + 6);
-    head.writeUInt32LE(data.length, at + 8); head.writeUInt32LE(offset, at + 12);
-    offset += data.length;
-  });
-  return Buffer.concat([head, ...images.map(image => image.data)]);
-}
 const out = (name, data) => writeFile(path.join(root, 'brand', name), data);
 await out('icon-192.png', await png(lockup, 192));
 await out('icon-512.png', await png(lockup, 512));
 await out('icon-maskable-512.png', await png(square(0.82), 512));
 await out('apple-touch-icon.png', await png(square(1), 180));
-const small = [];
-for (const size of [16, 32, 48]) small.push({ size, data: await png(lockup, size) });
-await out('favicon.ico', ico(small));
+// favicon.ico is drawn by tools/build-app-icons.mjs, so the small sizes match in every app.
 await out('icon.svg', lockup + '\n');
 await browser.close();
 console.log('Icons drawn from brand/lockup.svg.');

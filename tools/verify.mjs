@@ -21,7 +21,7 @@ export const logoFiles = {
   'lockup.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
   'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
   'apple-touch-icon.png': '07e2399c1777f46ef7d260b46236c6dd9f949d2a78bcd2c1c96a41bcd64756a5',
-  'favicon.ico': '30c82bc99105f349a50a0ac36fcbfb305d5f33a92c90b63bc452a56ddc4b74d9',
+  'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
 };
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'lineStrong', 'ruleRest', 'muted', 'muted2', 'slate', 'rail', 'railSage', 'railAmber', 'railCoral', 'railDanger', 'paperBloom', 'panelEdge', 'paleTeal', 'okBg', 'okInk', 'gold', 'goldDeep', 'coral', 'coralDeep', 'coralBg', 'coralLine', 'danger', 'dangerDeep', 'dangerBg', 'dangerLine'];
 const requiredTypeKeys = ['body', 'display', 'data'];
