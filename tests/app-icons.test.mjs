@@ -190,3 +190,28 @@ test('a logo drawn inside a page uses the master curve, and --fix replaces an ol
   const fixed = site(put(old), ['--fix'], dir => assert.ok(readFileSync(path.join(dir, 'index.html'), 'utf8').includes(curve)));
   assert.ok(fixed.ok, fixed.text);
 });
+
+test('the menu icons are one set: same style, no two alike, and an app can only use them as they are', () => {
+  const { size, line, drawings } = JSON.parse(readFileSync(path.join(root, 'brand/contract.json'), 'utf8')).brand.menuIcons;
+  assert.deepEqual([size, line], [19, 1.8]);
+  assert.equal(new Set(Object.values(drawings)).size, Object.keys(drawings).length, 'two meanings never share a drawing');
+  for (const [name, drawing] of Object.entries(drawings)) {
+    assert.match(name, /^[a-z]+$/);
+    assert.match(drawing, /^(<(path d|circle cx|rect x)="[^<>]*"\/>)+$/, name);
+    assert.doesNotMatch(drawing, /stroke|fill|transform|style|class|["' ]on\w+=/, `${name} leaves colour, line and size to the set`);
+  }
+  const body = inside => goodPage.replace('</html>', `<body>${inside}</body></html>`);
+  const write = text => dir => writeFileSync(path.join(dir, 'index.html'), text);
+  let fixed = '';
+  const raw = body('<svg class="x" data-menu-icon="settings" stroke-width="2"><path d="M1 1"/></svg><script>const MENU_ICONS = {};\nconst next = 1;</script>');
+  const run = site(write(raw), ['--fix'], dir => { fixed = readFileSync(path.join(dir, 'index.html'), 'utf8'); });
+  assert.ok(run.ok, run.text); assert.match(run.text, /The menu icons are the shared set/);
+  assert.ok(fixed.includes(`stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${drawings.settings}</svg>`));
+  const set = JSON.parse(fixed.match(/const MENU_ICONS = (.*);\nconst next = 1;/)[1]);
+  assert.match(set.open, /^<svg viewBox="0 0 24 24" width="19" height="19" /); delete set.open; assert.deepEqual(set, drawings);
+  const good = site(write(fixed)); assert.ok(good.ok, good.text);
+  const stops = (text, words) => { const result = site(write(text)); assert.ok(!result.ok); assert.match(result.text, words); };
+  stops(raw, /draws the settings menu icon its own way/);
+  stops(fixed.replace('"home":"<path d=\\"M3', '"home":"<path d=\\"M4'), /its own copy of the menu icons/);
+  stops(fixed.replace('data-menu-icon="settings"', 'data-menu-icon="cog"'), /names the menu icon cog, which is not in the shared set/);
+});

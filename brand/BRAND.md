@@ -10,6 +10,21 @@ and let each app copy the released files. `brand/check-brand.mjs` fails the buil
   address carries its own fingerprint too (v1.9.0): `https://.../og-image.png?v=f3f130e0`. `--fix` puts it in.
 - Colours and fonts: `brand/contract.json`, generated into `brand/core.css`.
 
+## Menu icons
+
+There is one set for every app (v1.10.0): `brand.menuIcons` in `brand/contract.json`. Same box (24), same size on screen (19),
+same line (1.8, round ends). The main app's own menu set the style. **The same meaning always gets the same icon.**
+
+- `today`, `cases`, `duties`, `reports`, `compliance`, `team`, `settings`, `add`, `help`: as in the main app.
+- `clients`: the companies an app looks after, so Clients in the main app and Customers in the office.
+- `home`, `decide` (waiting for your decision), `messages`, `bookings`, `sales`, `support`, `newsletter`, `money`, `plans`,
+  `jobs`, `documents`, `releases`, `activity`, `start`, `access`, `fix`, `words`, `dark`, `light`.
+
+An app never draws its own. In a script, keep the line `const MENU_ICONS = {};` and draw
+`MENU_ICONS.open + MENU_ICONS.settings + '</svg>'`. In a page's own markup, write `<svg data-menu-icon="settings"></svg>`.
+`node brand/check-brand.mjs --fix` fills in both, and the brand check fails the build if either is changed by hand.
+A new meaning gets a new drawing here first. Leave size and line weight out of the app's own styles.
+
 ## App icons
 
 There is one logo and one company colour. Product, Website and Hub, which the public sees, all use the emerald tile.
