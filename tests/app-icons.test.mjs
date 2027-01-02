@@ -121,6 +121,20 @@ test('a page can only name an icon at an address that carries its picture, and -
   assert.ok(green.ok, green.text);
 });
 
+test('the picture shown when a link is shared has an address that changes with it, and --fix puts it in', () => {
+  const right = `https://site.example/og-image.png?v=${print('brand', 'og-image.png')}`;
+  const shared = address => goodPage.replace('</head>', `<meta property="og:image" content="${address}"><meta name='twitter:image' content='${address}'></head>`);
+  const write = (text, file = 'index.html') => dir => writeFileSync(path.join(dir, file), text);
+  assert.ok(site(write(shared(right))).ok);
+  for (const old of ['https://site.example/og-image.png', 'https://site.example/og-image.png?v=00000000', `${right}&x=1`, 'https://site.example/og-image.png#x']) {
+    const result = site(write(shared(old))); assert.ok(!result.ok, old); assert.match(result.text, /og-image\.png\S*, but the address must be https:\/\/site\.example\/og-image\.png\?v=/);
+    const fixed = site(write(shared(old)), ['--fix'], dir => assert.equal(readFileSync(path.join(dir, 'index.html'), 'utf8'), shared(right))); assert.ok(fixed.ok, fixed.text);
+  }
+  // A script that writes pages is held to it as well. A plain list of files to copy is not an address.
+  assert.ok(!site(write('const page = `<meta property="og:image" content="${SITE}/og-image.png">`;', 'build.mjs')).ok);
+  assert.ok(site(write("const copy = ['og-image.png', 'favicon'];", 'build.mjs')).ok);
+});
+
 test('an icon line counts however it is written', () => {
   const result = (text, args, after) => site(dir => writeFileSync(path.join(dir, 'index.html'), text), args, after);
   const ico = address('hq', 'favicon.ico'), old = '/favicon.ico';

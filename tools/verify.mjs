@@ -17,7 +17,7 @@ const expectedIconHashes = {
 };
 // The one logo and every icon drawn from it (tools/build-app-icons.mjs). A changed byte fails the check.
 export const logoFiles = {
-  'og-image.png': '37555faf8f95a059405851c638d67b5972449d4f7b61c26a8b26d579f9927a5b',
+  'og-image.png': 'f3f130e0e34887d081249dab020b1413121f578dc97e6b636161e361ff1776aa',
   'lockup.svg': 'd77064681fbcec2346bd117223ad9640292f62c39dcccdcf0f12f359514e12a3',
   'icon.svg': 'd77064681fbcec2346bd117223ad9640292f62c39dcccdcf0f12f359514e12a3',
   'apple-touch-icon.png': 'a1db488722c6d69d48bd0aa111db2f0831a0e9f4e98203c2f5e254162115f264',
