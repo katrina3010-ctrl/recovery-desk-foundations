@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const contract = JSON.parse(await readFile(path.join(root, 'brand/contract.json'), 'utf8'));
 const pins = JSON.parse(await readFile(path.join(root, 'brand/foundations.lock.json'), 'utf8')).files;
 const names = ['lockup.svg', 'icon.svg', 'apple-touch-icon.png', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og-image.png'];
 // Drawn from the master by tools/build-app-icons.mjs in Foundations.
@@ -133,7 +134,15 @@ const drawnCurve = /M\s*16\.11[\s,]+7[\d.]+[-\d.\s,a-z]{40,}?Z/gi;
 // The share picture's full web address, in a page or in the script that writes pages. ${...} stands for the site's address there.
 const shareAddress = /(?:https?:\/\/|\$\{)[^\s"'`<>]*?\/og-image\.png(?:[?#][^\s"'`<>]*)?/gi;
 const shareName = `og-image.png?v=${pins['brand/og-image.png'].slice(0, 8)}`;
-let addresses = 0, curves = 0;
+// The one set of menu icons, from contract.json. A page uses it in either of two ways, and --fix writes both:
+//   a script keeps the whole set on one line, const MENU_ICONS = {...}; and draws MENU_ICONS.open + MENU_ICONS[name] + '</svg>'
+//   a page's own markup names each one: <svg data-menu-icon="settings"></svg>
+const { size, line, drawings } = contract.brand.menuIcons;
+const openIcon = `viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${line}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">`;
+const iconLine = `const MENU_ICONS = ${JSON.stringify({ open: `<svg ${openIcon}`, ...drawings })};`;
+const iconSet = /\bconst MENU_ICONS\s*=.*/g;
+const iconInPage = /<svg\b[^>]*\bdata-menu-icon="([\w-]+)"[^>]*>.*?<\/svg>/gs;
+let addresses = 0, curves = 0, menuIcons = 0;
 for (const file of all) {
   const shown = path.relative(root, file).replaceAll('\\', '/'), name = path.basename(file);
   // A build tool sits outside the site it writes, so it follows the one site there is.
@@ -150,6 +159,16 @@ for (const file of all) {
   }).replace(shareAddress, old => {
     const right = old.replace(/og-image\.png.*$/i, shareName); addresses++;
     if (old !== right && !fix) problems.push(`${shown} names ${old}, but the address must be ${right}`);
+    return fix ? right : old;
+  }).replace(iconSet, old => {
+    menuIcons++;
+    if (old !== iconLine && !fix) problems.push(`${shown} has its own copy of the menu icons; run node brand/check-brand.mjs --fix`);
+    return fix ? iconLine : old;
+  }).replace(iconInPage, (old, icon) => {
+    menuIcons++;
+    if (!Object.hasOwn(drawings, icon)) { problems.push(`${shown} names the menu icon ${icon}, which is not in the shared set`); return old; }
+    const right = `<svg data-menu-icon="${icon}" ${openIcon}${drawings[icon]}</svg>`;
+    if (old !== right && !fix) problems.push(`${shown} draws the ${icon} menu icon its own way; run node brand/check-brand.mjs --fix`);
     return fix ? right : old;
   });
   const green = customerPages.includes(name);
@@ -199,8 +218,8 @@ for (const file of all) {
     // A page that names no icon gets /favicon.ico, an address that never changes.
     if (isPage && /<head[\s>]/i.test(text) && !named) problems.push(`${shown} does not name its icon`);
   }
-  if (fix && now !== written) { await writeFile(file, now); console.log(`Put the right picture address or logo curve in ${shown}`); }
+  if (fix && now !== written) { await writeFile(file, now); console.log(`Put the right picture address, logo curve or menu icons in ${shown}`); }
 }
 if (!checked) problems.push('no brand files were found to check');
 if (problems.length) { console.error(`Brand check failed:\n- ${problems.join('\n- ')}`); process.exitCode = 1; }
-else console.log(`Brand check passed: ${checked} logo and icon files match the master, ${addresses} picture addresses are right, and ${curves} logos drawn inside pages use the master curve.`);
+else console.log(`Brand check passed: ${checked} logo and icon files match the master, ${addresses} picture addresses are right, and ${curves} logos drawn inside pages use the master curve.${menuIcons ? ' The menu icons are the shared set.' : ''}`);

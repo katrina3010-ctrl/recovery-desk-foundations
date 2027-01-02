@@ -23,6 +23,8 @@ export const logoFiles = {
   'apple-touch-icon.png': 'a1db488722c6d69d48bd0aa111db2f0831a0e9f4e98203c2f5e254162115f264',
   'favicon.ico': 'e874219a744007837f36540acec807c9ac4c879a35b40ad559b3810dffb3d581',
 };
+// The one set of menu icons (brand.menuIcons in contract.json). A changed drawing, size or line weight fails the check.
+export const menuIconsPrint = '77932837f7348cb28fd65039c964787e41e263dabc5c53fc73c657b75ec65bf5';
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'lineStrong', 'ruleRest', 'muted', 'muted2', 'slate', 'rail', 'railSage', 'railAmber', 'railCoral', 'railDanger', 'paperBloom', 'panelEdge', 'paleTeal', 'okBg', 'okInk', 'gold', 'goldDeep', 'coral', 'coralDeep', 'coralBg', 'coralLine', 'danger', 'dangerDeep', 'dangerBg', 'dangerLine'];
 const requiredTypeKeys = ['body', 'display', 'data'];
 const expectedTypeStacks = {
@@ -69,7 +71,7 @@ export function verifyContract({ contract, packageJson, css, mark, icons = {}, r
   const fail = message => errors.push(message);
   if (!exactKeys(contract, ['schemaVersion', 'contractVersion', 'status', 'company', 'brand', 'services'])) fail('Contract contains missing or unapproved top-level fields.');
   if (!exactKeys(contract.company, ['displayName', 'legalName', 'tradingAs', 'locale'])) fail('Company entry contains missing or unapproved fields.');
-  if (!exactKeys(contract.brand, ['mark', 'icons', 'type', 'colours'])) fail('Brand entry contains missing or unapproved fields.');
+  if (!exactKeys(contract.brand, ['mark', 'icons', 'type', 'colours', 'menuIcons'])) fail('Brand entry contains missing or unapproved fields.');
   if (contract.schemaVersion !== 1 || !/^\d+\.\d+\.\d+$/.test(contract.contractVersion)) fail('Contract schema or semantic version is invalid.');
   if (contract.contractVersion !== packageJson.version) fail('package.json and contract.json versions must match.');
   if (!['candidate', 'released'].includes(contract.status)) fail('Contract status must be candidate or released.');
@@ -85,6 +87,7 @@ export function verifyContract({ contract, packageJson, css, mark, icons = {}, r
   for (const [name, expectedPath] of Object.entries(requiredIconPaths)) {
     if (contract.brand?.icons?.[name] !== expectedPath) fail(`Icon path differs from the approved in-repository asset: ${name}.`);
   }
+  if (createHash('sha256').update(JSON.stringify(contract.brand?.menuIcons ?? null)).digest('hex') !== menuIconsPrint) fail('Menu icons differ from the reviewed set.');
   if (!exactKeys(contract.brand?.colours, requiredColourKeys)) fail('Colour token set contains missing or unapproved keys.');
   if (!exactKeys(contract.brand?.type, requiredTypeKeys)) fail('Type token set contains missing or unapproved keys.');
   for (const key of requiredColourKeys) if (!Object.hasOwn(contract.brand?.colours ?? {}, key)) fail(`Required colour token is missing: ${key}.`);
