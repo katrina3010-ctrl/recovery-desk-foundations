@@ -163,3 +163,16 @@ test('an icon put in some other way is refused, not missed', () => {
   const words = site(dir => writeFileSync(path.join(dir, 'app.js'), "const a = { rel: 'noopener' }; const b = 'icon'; const c = 'rel=\"stylesheet\"';"));
   assert.ok(words.ok, words.text);
 });
+
+test('a logo drawn inside a page uses the master curve, and --fix replaces an old one', () => {
+  const curve = lockup.match(/\bd="(M [^"]*Z)"/)[1];
+  assert.ok(/ C /.test(curve) && !/ L .* L /.test(curve), 'the curve is smooth, with one straight end');
+  const old = 'M 16.11 73.00 L 20 72.9 L 26 71.6 L 33 68.7 L 40 64.5 L 47 59 L 54 52.4 L 82 34.5 L 82 17.5 L 15.9 67 Z';
+  const put = d => dir => writeFileSync(path.join(dir, 'index.html'), goodPage.replace('</html>', `<symbol id="lkmk"><path d="${d}"/></symbol></html>`));
+  const bad = site(put(old));
+  assert.ok(!bad.ok); assert.match(bad.text, /draws an old logo curve/);
+  const good = site(put(curve));
+  assert.ok(good.ok, good.text); assert.match(good.text, /1 logos drawn inside pages/);
+  const fixed = site(put(old), ['--fix'], dir => assert.ok(readFileSync(path.join(dir, 'index.html'), 'utf8').includes(curve)));
+  assert.ok(fixed.ok, fixed.text);
+});

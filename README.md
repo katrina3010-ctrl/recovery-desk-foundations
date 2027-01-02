@@ -31,8 +31,8 @@ Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub
 
 ## The one logo (v1.4.0)
 
-`brand/lockup.svg` is the only logo. Every icon is drawn from it with `node tools/build-icons.mjs`; never edit an icon by hand. Each app copies these files and its build check fails if any byte differs.
+`brand/lockup.svg` is the only logo. Every icon is drawn from it with `node tools/build-app-icons.mjs`; never edit an icon by hand. Each app copies these files and its build check fails if any byte differs.
 
-## App icons (v1.7.0)
+## App icons
 
 `app-icons/<app>/` holds each app's tab, phone and taskbar icons: the one logo, emerald for Product, Website and Hub, with a tile colour each for HQ and Readiness. Draw them with `node tools/build-app-icons.mjs` (needs `sharp`). An app copies its own folder to its site root and points its manifest there; its copy of `brand/check-brand.mjs` then checks those files too. An app that has not copied its folder keeps working as before.

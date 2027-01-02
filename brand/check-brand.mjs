@@ -18,49 +18,49 @@ const names = ['lockup.svg', 'icon.svg', 'apple-touch-icon.png', 'favicon.ico', 
 // Drawn from the master by tools/build-app-icons.mjs in Foundations.
 const appIcons = {
   product: {
-    'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
-    'icon-192.png': '4ebb12d10bfd70052f7f37dac1e162453b33165bdb630ce812b6d51602489c8e',
-    'icon-512.png': '498434ebb57cef128c5b7696088d168edf9619687a0a2f4a03510a01ae7756b9',
-    'icon-maskable-192.png': 'bf9c8917b83a3f3e83b189dc34538595ce9de072264e122b6e44a2179eab0def',
-    'icon-maskable-512.png': 'fed43a0d12f61d1a758b3fd76975c2964d204bf76a9200814e6c2d3b534d093d',
-    'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
-    'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
+    'icon.svg': 'd77064681fbcec2346bd117223ad9640292f62c39dcccdcf0f12f359514e12a3',
+    'icon-192.png': 'ee9f04ef76a2a3c9c11680c6ef7d3b72725d634b8badde3937a7c41a19ac0b51',
+    'icon-512.png': 'c7a60b3139366bb65fa8e86a967a3e0e6e12f0a89de90f64caad6fc32700a94b',
+    'icon-maskable-192.png': '2b53d3cb60ffbe0bb9a3267f8960b9d1ca6fbbe1a97d8608a7e8ebd4cdd40a18',
+    'icon-maskable-512.png': '0ce8fdc745f395e1a44ba51c94653ec5db413cb02e29136d8bcdad31721f5c4c',
+    'apple-touch-icon.png': 'a1db488722c6d69d48bd0aa111db2f0831a0e9f4e98203c2f5e254162115f264',
+    'favicon.ico': 'e874219a744007837f36540acec807c9ac4c879a35b40ad559b3810dffb3d581',
   },
   website: {
-    'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
-    'icon-192.png': '4ebb12d10bfd70052f7f37dac1e162453b33165bdb630ce812b6d51602489c8e',
-    'icon-512.png': '498434ebb57cef128c5b7696088d168edf9619687a0a2f4a03510a01ae7756b9',
-    'icon-maskable-192.png': 'bf9c8917b83a3f3e83b189dc34538595ce9de072264e122b6e44a2179eab0def',
-    'icon-maskable-512.png': 'fed43a0d12f61d1a758b3fd76975c2964d204bf76a9200814e6c2d3b534d093d',
-    'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
-    'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
+    'icon.svg': 'd77064681fbcec2346bd117223ad9640292f62c39dcccdcf0f12f359514e12a3',
+    'icon-192.png': 'ee9f04ef76a2a3c9c11680c6ef7d3b72725d634b8badde3937a7c41a19ac0b51',
+    'icon-512.png': 'c7a60b3139366bb65fa8e86a967a3e0e6e12f0a89de90f64caad6fc32700a94b',
+    'icon-maskable-192.png': '2b53d3cb60ffbe0bb9a3267f8960b9d1ca6fbbe1a97d8608a7e8ebd4cdd40a18',
+    'icon-maskable-512.png': '0ce8fdc745f395e1a44ba51c94653ec5db413cb02e29136d8bcdad31721f5c4c',
+    'apple-touch-icon.png': 'a1db488722c6d69d48bd0aa111db2f0831a0e9f4e98203c2f5e254162115f264',
+    'favicon.ico': 'e874219a744007837f36540acec807c9ac4c879a35b40ad559b3810dffb3d581',
   },
   hub: {
-    'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
-    'icon-192.png': '4ebb12d10bfd70052f7f37dac1e162453b33165bdb630ce812b6d51602489c8e',
-    'icon-512.png': '498434ebb57cef128c5b7696088d168edf9619687a0a2f4a03510a01ae7756b9',
-    'icon-maskable-192.png': 'bf9c8917b83a3f3e83b189dc34538595ce9de072264e122b6e44a2179eab0def',
-    'icon-maskable-512.png': 'fed43a0d12f61d1a758b3fd76975c2964d204bf76a9200814e6c2d3b534d093d',
-    'apple-touch-icon.png': '5634689b6eaf1283242b1e4f8bc5f6dd922556c9e5065753508f708b425394ff',
-    'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
+    'icon.svg': 'd77064681fbcec2346bd117223ad9640292f62c39dcccdcf0f12f359514e12a3',
+    'icon-192.png': 'ee9f04ef76a2a3c9c11680c6ef7d3b72725d634b8badde3937a7c41a19ac0b51',
+    'icon-512.png': 'c7a60b3139366bb65fa8e86a967a3e0e6e12f0a89de90f64caad6fc32700a94b',
+    'icon-maskable-192.png': '2b53d3cb60ffbe0bb9a3267f8960b9d1ca6fbbe1a97d8608a7e8ebd4cdd40a18',
+    'icon-maskable-512.png': '0ce8fdc745f395e1a44ba51c94653ec5db413cb02e29136d8bcdad31721f5c4c',
+    'apple-touch-icon.png': 'a1db488722c6d69d48bd0aa111db2f0831a0e9f4e98203c2f5e254162115f264',
+    'favicon.ico': 'e874219a744007837f36540acec807c9ac4c879a35b40ad559b3810dffb3d581',
   },
   hq: {
-    'icon.svg': '8c1b1c8f8d4d70d9e0bb34c1ebeaa82ac2bf1f510ea39265b668f72ff188cd2a',
-    'icon-192.png': '57290944f3b339797863769b14bcc57faf227e58cac5ee0afdf36416380d4cfe',
-    'icon-512.png': 'd987b75d4e65ba892e913ac4d8c036613830e182237d67d52aa6aae3724135db',
-    'icon-maskable-192.png': 'd2b58a53d4f6b9882df2b756a4498b6810faf11bb6a714e9362db196209931da',
-    'icon-maskable-512.png': 'd4bb1588b1b15b65fe1a5694a2b687eef52b56997f409c21c93395ce2a4cd914',
-    'apple-touch-icon.png': 'f4b25027eca84fd24094081ce01b55b25084b2a39df6b45d718bf971c228a695',
-    'favicon.ico': '8a85a555f72ce469b81939a87c7eab61ec30a6c59d386dc0cce954efb2af6779',
+    'icon.svg': 'ec686af8ca959d81d08676806e5822fb981ba368db6713fc167a481f30120d0d',
+    'icon-192.png': '307906d06f2bac4fbcb7b0a6c025e35a8674a4f82962124232c2fbae1aca8af2',
+    'icon-512.png': '25330e72fd7a0a6a6ff7091632b66f511956dbfe8c9552832a3b85a567fa335b',
+    'icon-maskable-192.png': '10821237af3dabde7819eda2b5faa85057640c59836edb9b0315a696299bb517',
+    'icon-maskable-512.png': '5a475bfbd92915cea602fffe61c254d99a153dd205ba99e699f4e28baedcb4ab',
+    'apple-touch-icon.png': '04e791459aead1d11432e562a23db2e1497fb5433fe0e630b3b41bbdb338fd40',
+    'favicon.ico': 'e344d57998b4250a646d835ce1696ff8b2dfc4ed6969d1223b2db4fca712cf18',
   },
   readiness: {
-    'icon.svg': '4c12faafb6a32b18ec6b1ebd472a785b45414fe6bea6325305af4ee603941f28',
-    'icon-192.png': '74c0249e2fb1d7cabe02626d83eb8718aba38ea7af5fc9c8adf38a6ce8febe60',
-    'icon-512.png': 'dc205c38ffd5ede53dba720f57c6e2d9d40ee5eda7f19a9c5bb08dd9ad5b0646',
-    'icon-maskable-192.png': '6501a5679273aacead24d733d6211829cfe6eea0721022cc2826584567460f0b',
-    'icon-maskable-512.png': '22305bdd5553f388e8c7358cee5da4306e992afa46553b19b33c53d9c93a6989',
-    'apple-touch-icon.png': 'e8b88b5580f3b6b48e472c6f4d7fcaae27d8c7d77588b137fd45058ad206ed6c',
-    'favicon.ico': 'fc6d18cccf62816c8a8d3ad8eb87c84cd0a54556bd922b665b89daa993252faa',
+    'icon.svg': '55da5d2bd2f38ae666f7c6c779ee70b9fce9c65115befaea017ccdd2426df18b',
+    'icon-192.png': '05a67fd2eb42a42bf5f06a2c847b4c6f356ee26d05b136511c6f85d673b3a791',
+    'icon-512.png': 'f48da6f4056eb78ccec245e47bdc469861e2b3d8de5d91a00632aec5ba25affd',
+    'icon-maskable-192.png': '37a4b34302f33509afb1bd14d72266446bcae63e3f4bdf7801d2f51d8a16afd9',
+    'icon-maskable-512.png': '6f15943593376a4365f9d720108f0fa2ca42e736c5fcd6612bf0253fe64b9ba9',
+    'apple-touch-icon.png': 'a68a2d780a9c005aa77d04f9529c540bb83fcf611f3432d60649cb26ac11d85d',
+    'favicon.ico': '747a482b6b9f45b37ca97eb71e373a6104cb4f43ba3fa537f70f50c6bd6c9035',
   },
 };
 const looksLikeBrand = /(logo|lockup|favicon|icon|swoosh|mark|og-image)[^/]*\.(svg|png|ico|jpe?g|webp)$/i;
@@ -126,7 +126,10 @@ function attributes(tag) {
 }
 const iconAddress = /[^\s"'`()=<>,]*(?:favicon\.ico|apple-touch-icon[\w-]*\.png)(?:\?[\w=&.-]*)?/gi;
 const iconByScript = /\brel\\?["'`]?\s*(?:=|,|:)\s*\\?["'`]?(?:[\w-]+\s+)*(?:icon|apple-touch-icon[\w-]*|mask-icon)\b(?!-)/i;
-let addresses = 0;
+// The logo's curve, wherever a page draws it itself. It must be the master's, so an older drawing can't stay behind in one app.
+const curve = (await readFile(path.join(root, 'brand/lockup.svg'), 'utf8')).match(/\bd="(M [^"]*Z)"/)[1];
+const drawnCurve = /M\s*16\.11[\s,]+7[\d.]+[-\d.\s,a-z]{40,}?Z/gi;
+let addresses = 0, curves = 0;
 for (const file of all) {
   const shown = path.relative(root, file).replaceAll('\\', '/'), name = path.basename(file);
   // A build tool sits outside the site it writes, so it follows the one site there is.
@@ -135,7 +138,12 @@ for (const file of all) {
     if (!names.includes(path.posix.basename(icon.src.split('?')[0]))) problems.push(`${shown} points at ${icon.src}, which is not a master icon`);
   }
   if (name === 'check-brand.mjs' || !app || !/\.(html?|webmanifest|[cm]?[jt]sx?|py)$/i.test(name)) continue;
-  const text = await readFile(file, 'utf8');
+  const written = await readFile(file, 'utf8');
+  const text = written.replace(drawnCurve, old => {
+    curves++;
+    if (old !== curve && !fix) problems.push(`${shown} draws an old logo curve; run node brand/check-brand.mjs --fix`);
+    return fix ? curve : old;
+  });
   const green = customerPages.includes(name);
   const address = (old, base) => {
     const hash = green ? pins[`brand/${base}`] : appIcons[app][base];
@@ -183,8 +191,8 @@ for (const file of all) {
     // A page that names no icon gets /favicon.ico, an address that never changes.
     if (isPage && /<head[\s>]/i.test(text) && !named) problems.push(`${shown} does not name its icon`);
   }
-  if (fix && now !== text) { await writeFile(file, now); console.log(`Put the right icon address in ${shown}`); }
+  if (fix && now !== written) { await writeFile(file, now); console.log(`Put the right icon address or logo curve in ${shown}`); }
 }
 if (!checked) problems.push('no brand files were found to check');
 if (problems.length) { console.error(`Brand check failed:\n- ${problems.join('\n- ')}`); process.exitCode = 1; }
-else console.log(`Brand check passed: ${checked} logo and icon files match the master, and ${addresses} icon addresses are right.`);
+else console.log(`Brand check passed: ${checked} logo and icon files match the master, ${addresses} icon addresses are right, and ${curves} logos drawn inside pages use the master curve.`);
