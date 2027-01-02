@@ -6,7 +6,8 @@
 //
 // Browsers keep a page's icon for days and never ask for it again at the same address. So every icon a page or manifest
 // names must carry the first 8 letters of that picture's own fingerprint, like /app-icons/hq/favicon.ico?v=8a85a555.
-// A changed picture then always has a new address. To put the right addresses in: node brand/check-brand.mjs --fix
+// A changed picture then always has a new address. The picture shown when a link is shared (og-image.png) follows the same rule,
+// because other websites keep a copy of it for weeks. To put the right addresses in: node brand/check-brand.mjs --fix
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -129,6 +130,9 @@ const iconByScript = /\brel\\?["'`]?\s*(?:=|,|:)\s*\\?["'`]?(?:[\w-]+\s+)*(?:ico
 // The logo's curve, wherever a page draws it itself. It must be the master's, so an older drawing can't stay behind in one app.
 const curve = (await readFile(path.join(root, 'brand/lockup.svg'), 'utf8')).match(/\bd="(M [^"]*Z)"/)[1];
 const drawnCurve = /M\s*16\.11[\s,]+7[\d.]+[-\d.\s,a-z]{40,}?Z/gi;
+// The share picture's full web address, in a page or in the script that writes pages. ${...} stands for the site's address there.
+const shareAddress = /(?:https?:\/\/|\$\{)[^\s"'`<>]*?\/og-image\.png(?:[?#][^\s"'`<>]*)?/gi;
+const shareName = `og-image.png?v=${pins['brand/og-image.png'].slice(0, 8)}`;
 let addresses = 0, curves = 0;
 for (const file of all) {
   const shown = path.relative(root, file).replaceAll('\\', '/'), name = path.basename(file);
@@ -143,6 +147,10 @@ for (const file of all) {
     curves++;
     if (old !== curve && !fix) problems.push(`${shown} draws an old logo curve; run node brand/check-brand.mjs --fix`);
     return fix ? curve : old;
+  }).replace(shareAddress, old => {
+    const right = old.replace(/og-image\.png.*$/i, shareName); addresses++;
+    if (old !== right && !fix) problems.push(`${shown} names ${old}, but the address must be ${right}`);
+    return fix ? right : old;
   });
   const green = customerPages.includes(name);
   const address = (old, base) => {
@@ -191,8 +199,8 @@ for (const file of all) {
     // A page that names no icon gets /favicon.ico, an address that never changes.
     if (isPage && /<head[\s>]/i.test(text) && !named) problems.push(`${shown} does not name its icon`);
   }
-  if (fix && now !== written) { await writeFile(file, now); console.log(`Put the right icon address or logo curve in ${shown}`); }
+  if (fix && now !== written) { await writeFile(file, now); console.log(`Put the right picture address or logo curve in ${shown}`); }
 }
 if (!checked) problems.push('no brand files were found to check');
 if (problems.length) { console.error(`Brand check failed:\n- ${problems.join('\n- ')}`); process.exitCode = 1; }
-else console.log(`Brand check passed: ${checked} logo and icon files match the master, ${addresses} icon addresses are right, and ${curves} logos drawn inside pages use the master curve.`);
+else console.log(`Brand check passed: ${checked} logo and icon files match the master, ${addresses} picture addresses are right, and ${curves} logos drawn inside pages use the master curve.`);

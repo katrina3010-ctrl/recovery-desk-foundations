@@ -6,6 +6,8 @@ and let each app copy the released files. `brand/check-brand.mjs` fails the buil
 
 - Master logo: `brand/lockup.svg` (emerald gradient tile, cream swoosh, gold dot).
 - Every icon is drawn from it by `tools/build-app-icons.mjs`. The share image is `brand/og-image.png`.
+- The share image shows a sample screen with made-up people and says so. Other websites keep a copy of it for weeks, so its
+  address carries its own fingerprint too (v1.9.0): `https://.../og-image.png?v=f3f130e0`. `--fix` puts it in.
 - Colours and fonts: `brand/contract.json`, generated into `brand/core.css`.
 
 ## App icons
