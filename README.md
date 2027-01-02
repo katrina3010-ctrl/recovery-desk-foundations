@@ -19,7 +19,7 @@ Foundations v1.0.0 and v1.1.0 are released. Product, HQ, Website and Company Hub
 
 - `npm run check` and `npm test` validate candidate and release source.
 - `npm run release-check` additionally requires the contract state `released` and the exact `v{contractVersion}` tag in `GITHUB_REF_NAME`.
-- Consumers pin a version tag and open their own update PRs. This repository never deploys the apps.
+- Consumers pin a version and its commit on `main` (not a label) and open their own update PRs. This repository never deploys the apps.
 
 ## Safety boundaries
 

@@ -18,4 +18,5 @@ so people who keep several open can tell them apart. The logo inside each app an
 - Browsers keep a page's icon for days and don't ask for it again at the same address. So every icon a page or manifest
   names carries its picture's own fingerprint: `/app-icons/hq/favicon.ico?v=8a85a555`. A new picture is always a new address.
   `brand/check-brand.mjs` fails the build if any address is old. `node brand/check-brand.mjs --fix` puts the right ones in.
+  It reads an icon line however it is written (v1.7.1), and refuses an icon set from a script, which it can't read.
 - Small sizes (16 to 48) are drawn on whole pixels with the same gap, corners and line, so none has a faint edge.
