@@ -11,17 +11,17 @@ const requiredIconPaths = {
   maskable512: 'brand/icon-maskable-512.png',
 };
 const expectedIconHashes = {
-  standard192: '1cd351e3f318f6463b9781ccac7e690b8e00cede5d74d7d4304229919227b6bb',
-  standard512: '7a755f3b4530fc42d8189f23f3031a7b7bb9b08246a33fb52de264d15eff4b37',
-  maskable512: 'f103240bb8fee8f49c225e807359c92c9fd438777334bb8419a9f985772b9c1d',
+  standard192: 'ee9f04ef76a2a3c9c11680c6ef7d3b72725d634b8badde3937a7c41a19ac0b51',
+  standard512: 'c7a60b3139366bb65fa8e86a967a3e0e6e12f0a89de90f64caad6fc32700a94b',
+  maskable512: '0ce8fdc745f395e1a44ba51c94653ec5db413cb02e29136d8bcdad31721f5c4c',
 };
-// The one logo and every icon drawn from it (tools/build-icons.mjs). A changed byte fails the check.
+// The one logo and every icon drawn from it (tools/build-app-icons.mjs). A changed byte fails the check.
 export const logoFiles = {
   'og-image.png': '37555faf8f95a059405851c638d67b5972449d4f7b61c26a8b26d579f9927a5b',
-  'lockup.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
-  'icon.svg': '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a',
-  'apple-touch-icon.png': '07e2399c1777f46ef7d260b46236c6dd9f949d2a78bcd2c1c96a41bcd64756a5',
-  'favicon.ico': '13ff0d8e081ab04934497f23caff11790ff502d994a1554b311bac1d006f3c99',
+  'lockup.svg': 'd77064681fbcec2346bd117223ad9640292f62c39dcccdcf0f12f359514e12a3',
+  'icon.svg': 'd77064681fbcec2346bd117223ad9640292f62c39dcccdcf0f12f359514e12a3',
+  'apple-touch-icon.png': 'a1db488722c6d69d48bd0aa111db2f0831a0e9f4e98203c2f5e254162115f264',
+  'favicon.ico': 'e874219a744007837f36540acec807c9ac4c879a35b40ad559b3810dffb3d581',
 };
 const requiredColourKeys = ['teal', 'tealLight', 'tealInk', 'tealDeep', 'ink', 'nearBlack', 'white', 'paper', 'surface', 'surfaceAlt', 'line', 'lineStrong', 'ruleRest', 'muted', 'muted2', 'slate', 'rail', 'railSage', 'railAmber', 'railCoral', 'railDanger', 'paperBloom', 'panelEdge', 'paleTeal', 'okBg', 'okInk', 'gold', 'goldDeep', 'coral', 'coralDeep', 'coralBg', 'coralLine', 'danger', 'dangerDeep', 'dangerBg', 'dangerLine'];
 const requiredTypeKeys = ['body', 'display', 'data'];
@@ -101,7 +101,7 @@ export function verifyContract({ contract, packageJson, css, mark, icons = {}, r
   }
   const normalisedMark = Buffer.isBuffer(mark) ? mark.toString('utf8').replace(/\r\n/g, '\n') : mark.replace(/\r\n/g, '\n');
   const markHash = createHash('sha256').update(normalisedMark).digest('hex');
-  if (markHash !== '61c5eb9a46bc5cb1b2d1f963f715edf2256f856df2741724577503270fcaba1a') fail('Canonical mark artwork differs from the reviewed SVG.');
+  if (markHash !== logoFiles['lockup.svg']) fail('Canonical mark artwork differs from the reviewed SVG.');
   for (const [name, expectedHash] of Object.entries(expectedIconHashes)) {
     if (!Buffer.isBuffer(icons[name]) || createHash('sha256').update(icons[name]).digest('hex') !== expectedHash) fail(`Canonical app icon differs from the reviewed asset: ${name}.`);
   }

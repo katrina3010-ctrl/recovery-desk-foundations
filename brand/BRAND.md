@@ -1,18 +1,22 @@
 # Recovery Desk brand
 
 Never edit or add logo or icon files by hand in any app. Change only the master in
-`recovery-desk-foundations/brand/`, run `node tools/build-icons.mjs`, release a new version,
+`recovery-desk-foundations/brand/`, run `node tools/build-app-icons.mjs`, release a new version,
 and let each app copy the released files. `brand/check-brand.mjs` fails the build if anything drifts.
 
 - Master logo: `brand/lockup.svg` (emerald gradient tile, cream swoosh, gold dot).
-- Every icon is drawn from it by `tools/build-icons.mjs`. The share image is `brand/og-image.png`.
+- Every icon is drawn from it by `tools/build-app-icons.mjs`. The share image is `brand/og-image.png`.
 - Colours and fonts: `brand/contract.json`, generated into `brand/core.css`.
 
-## App icons (v1.7.0)
+## App icons
 
 There is one logo and one company colour. Product, Website and Hub, which the public sees, all use the emerald tile.
-HQ (blue) and Readiness (slate) have a tile colour each for the tab, phone and taskbar icon only,
-so people who keep several open can tell them apart. The logo inside each app and on every page does not change.
+HQ (blue) and Readiness (slate) have a tile colour each, so people who keep several open can tell them apart.
+**The logo inside an app matches that app's icon colour.** So the office shows the blue logo and Readiness the grey one.
+Anything a customer sees or is sent from any app, like a signing page, quote or invoice, keeps the company's green logo.
+
+- The curve in the logo is one smooth shape (v1.8.0). A page that draws the logo itself must use the same curve.
+  `brand/check-brand.mjs` refuses an older one, and `--fix` replaces it.
 
 - Drawn by `tools/build-app-icons.mjs` into `app-icons/<app>/`. Each app copies its own folder only.
 - Browsers keep a page's icon for days and don't ask for it again at the same address. So every icon a page or manifest

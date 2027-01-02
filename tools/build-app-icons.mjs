@@ -1,7 +1,8 @@
-// Draws one icon set for each app into app-icons/<app>/. Run: node tools/build-app-icons.mjs
+// Draws every logo and icon picture from brand/lockup.svg: one set for each app into app-icons/<app>/, and the company
+// green set into brand/. Run: node tools/build-app-icons.mjs
 // Every set is brand/lockup.svg with only the tile colour changed: same tile, same swoosh, same gold dot, same size.
 // Needs sharp available to Node (set SHARP_FROM to a folder that has it); nothing else.
-// After a change, copy the hashes this prints into brand/check-brand.mjs (and favicon.ico's into tools/verify.mjs).
+// After a change, copy the hashes this prints into brand/check-brand.mjs and tools/verify.mjs.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -88,8 +89,10 @@ for (const [app, colours] of Object.entries(tiles)) {
     'apple-touch-icon.png': await png(square(svg, 1), 180),
     'favicon.ico': await ico(svg),
   };
-  // The green page icon is the same picture in every place it is used.
-  if (app === 'product') await writeFile(path.join(root, 'brand/favicon.ico'), files['favicon.ico']);
+  // The green set is the same picture in every place it is used.
+  if (app === 'product') for (const name of ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico']) {
+    await writeFile(path.join(root, 'brand', name), files[name]);
+  }
   console.log(`  ${app}: {`);
   for (const [name, data] of Object.entries(files)) {
     await writeFile(path.join(dir, name), data);
