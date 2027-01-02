@@ -120,3 +120,46 @@ test('a page can only name an icon at an address that carries its picture, and -
   const green = site(dir => writeFileSync(path.join(dir, 'sign.html'), customer));
   assert.ok(green.ok, green.text);
 });
+
+test('an icon line counts however it is written', () => {
+  const result = (text, args, after) => site(dir => writeFileSync(path.join(dir, 'index.html'), text), args, after);
+  const ico = address('hq', 'favicon.ico'), old = '/favicon.ico';
+  // the same line, spelt every way a browser still reads, at the address under test
+  const ways = {
+    'capital letters': at => `<LINK REL="ICON" HREF="${at}">`,
+    'single quotes': at => `<link rel='icon' href='${at}'>`,
+    'no quotes': at => `<link rel=icon href=${at}>`,
+    'address first': at => `<link href="${at}" rel="icon">`,
+    'spaces round the equals sign': at => `<link rel = "icon" href = "${at}">`,
+    'several lines': at => `<link\n  rel="icon"\n  href="${at}"\n>`,
+    'words the other way round': at => `<link rel="icon shortcut" href="${at}">`,
+    'an extra word': at => `<link rel="alternate icon" href="${at}">`,
+    'extra spaces in the words': at => `<link rel=" shortcut  icon " href="${at}">`,
+    'a bracket in another part': at => `<link title="a > b" rel="icon" href="${at}">`,
+    'a right address in a part browsers ignore': at => `<link rel="icon" data-href="${ico}" href="${at}">`,
+    'a wrong word in a part browsers ignore': at => `<link data-rel="stylesheet" rel="icon" href="${at}">`,
+    'closed like XML': at => `<link rel="icon" href="${at}"/>`,
+  };
+  for (const [way, line] of Object.entries(ways)) {
+    const bad = result(goodPage.replace('</head>', `${line(old)}</head>`));
+    assert.ok(!bad.ok, `${way}: an old address got through`);
+    assert.match(bad.text, /names \/favicon\.ico, but the address must be/, way);
+    const good = result(`<html><head>${line(ico)}</head></html>`);
+    assert.ok(good.ok, `${way}: ${good.text}`);
+    result(`<html><head>${line(old)}</head></html>`, ['--fix'], dir => assert.ok(readFileSync(path.join(dir, 'index.html'), 'utf8').includes(ico), `${way}: --fix left the old address`));
+  }
+  for (const rel of ['apple-touch-icon-precomposed', 'Apple-Touch-Icon']) assert.match(result(goodPage.replace('</head>', `<link rel="${rel}" href="/apple-touch-icon.png"></head>`)).text, /address must be \/app-icons\/hq\/apple-touch-icon/);
+});
+
+test('an icon put in some other way is refused, not missed', () => {
+  const stops = (text, words, file = 'index.html') => { const r = site(dir => writeFileSync(path.join(dir, file), text)); assert.ok(!r.ok, text); assert.match(r.text, words); };
+  const add = extra => goodPage.replace('</head>', `${extra}</head>`);
+  stops(add('<link rel="icon">'), /no address/);
+  stops(add('<meta name="x" content="/favicon.ico">'), /names \/favicon\.ico, but the address must be/);
+  stops(add("<script>const l=document.createElement('link');l.rel='icon';l.href=x;</script>"), /from a script/);
+  stops("link.setAttribute('rel', 'shortcut icon');", /from a script/, 'app.js');
+  stops("h('link', { rel: 'icon', href: x });", /from a script/, 'app.js');
+  stops('const head = "<link rel=\\"icon\\" href=\\"/favicon.ico\\">";', /address must be/, 'build.mjs');
+  const words = site(dir => writeFileSync(path.join(dir, 'app.js'), "const a = { rel: 'noopener' }; const b = 'icon'; const c = 'rel=\"stylesheet\"';"));
+  assert.ok(words.ok, words.text);
+});

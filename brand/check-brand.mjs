@@ -113,6 +113,19 @@ const customerPages = ['sign.html'];
 const fix = process.argv.includes('--fix');
 const sizesOf = base => base.match(/-(\d+)\.png$/)?.[1];
 const everyIcon = ['icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
+// An icon line counts however it is written: capitals, single quotes, no quotes, any order, over several lines.
+const linkTag = /<link\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
+function attributes(tag) {
+  const parts = new Map();
+  for (const m of tag.matchAll(/([^\s"'<>\/=\\]+)\s*=\s*(?:\\?(["'])(.*?)\\?\2|([^\s"'>]+))/gs)) {
+    const name = m[1].toLowerCase(), value = m[3] ?? m[4];
+    // The first one counts, as in a browser.
+    if (!parts.has(name)) parts.set(name, { value, quoted: m[3] !== undefined, from: m.index + m[0].lastIndexOf(value), to: m.index + m[0].lastIndexOf(value) + value.length });
+  }
+  return parts;
+}
+const iconAddress = /[^\s"'`()=<>,]*(?:favicon\.ico|apple-touch-icon[\w-]*\.png)(?:\?[\w=&.-]*)?/gi;
+const iconByScript = /\brel\\?["'`]?\s*(?:=|,|:)\s*\\?["'`]?(?:[\w-]+\s+)*(?:icon|apple-touch-icon[\w-]*|mask-icon)\b(?!-)/i;
 let addresses = 0;
 for (const file of all) {
   const shown = path.relative(root, file).replaceAll('\\', '/'), name = path.basename(file);
@@ -121,7 +134,7 @@ for (const file of all) {
   if (!app && name.endsWith('.webmanifest')) for (const icon of JSON.parse(await readFile(file, 'utf8')).icons ?? []) {
     if (!names.includes(path.posix.basename(icon.src.split('?')[0]))) problems.push(`${shown} points at ${icon.src}, which is not a master icon`);
   }
-  if (name === 'check-brand.mjs' || !app || !/\.(html|webmanifest|mjs|js|py)$/.test(name)) continue;
+  if (name === 'check-brand.mjs' || !app || !/\.(html?|webmanifest|[cm]?[jt]sx?|py)$/i.test(name)) continue;
   const text = await readFile(file, 'utf8');
   const green = customerPages.includes(name);
   const address = (old, base) => {
@@ -129,11 +142,11 @@ for (const file of all) {
     return hash && `${/^(\/|\.\/)?/.exec(old)[0]}${green ? 'brand' : `app-icons/${app}`}/${base}?v=${hash.slice(0, 8)}`;
   };
   let now = text;
-  const check = (old, base) => {
+  const check = (old, base, canFix = fix) => {
     const right = address(old, base); addresses++;
     if (old === right) return old;
     if (!right) problems.push(`${shown} names ${old}, which is not an approved icon`);
-    else if (!fix) problems.push(`${shown} names ${old}, but the address must be ${right}`);
+    else if (!canFix) problems.push(`${shown} names ${old}, but the address must be ${right}`);
     return right ?? old;
   };
   if (name.endsWith('.webmanifest')) {
@@ -146,14 +159,29 @@ for (const file of all) {
     }
     if (icons.map(icon => path.posix.basename(icon.src.split('?')[0])).join() !== everyIcon.join()) problems.push(`${shown} must list ${everyIcon.join(', ')}`);
   } else {
-    const kinds = new Set();
-    now = text.replace(/<link\b[^>]*\brel="(shortcut icon|icon|apple-touch-icon)"[^>]*>/g, (tag, kind) => tag.replace(/\bhref="([^"]*)"/, (all, old) => {
-      const base = { 'shortcut icon': 'favicon.ico', 'apple-touch-icon': 'apple-touch-icon.png' }[kind] ?? path.posix.basename(old.split('?')[0]);
-      kinds.add(kind);
-      return `href="${check(old, base)}"`;
-    }));
+    const isPage = /\.html?$/i.test(name), rest = [];
+    let named = false, last = 0;
+    now = '';
+    for (const found of text.matchAll(linkTag)) {
+      const tag = found[0], parts = attributes(tag);
+      rest.push(text.slice(last, found.index)); now += text.slice(last, found.index); last = found.index + tag.length;
+      const rel = (parts.get('rel')?.value ?? '').toLowerCase().split(/\s+/), apple = rel.some(word => word.startsWith('apple-touch-icon'));
+      if (!apple && !rel.includes('icon') && !rel.includes('mask-icon')) { rest.push(tag); now += tag; continue; }
+      const href = parts.get('href');
+      if (!href) { problems.push(`${shown} has an icon line with no address`); now += tag; continue; }
+      if (!apple) named = true;
+      const base = apple ? 'apple-touch-icon.png' : rel.includes('shortcut') ? 'favicon.ico' : path.posix.basename(href.value.split('?')[0]);
+      const right = check(href.value, base);
+      now += right === href.value ? tag : tag.slice(0, href.from) + (href.quoted ? right : `"${right}"`) + tag.slice(href.to);
+    }
+    rest.push(text.slice(last)); now += text.slice(last);
+    // Whatever is left outside those lines: an icon's file named some other way, or an icon put in by a script, where no check can follow it.
+    for (const part of rest) {
+      if (isPage) for (const [old] of part.matchAll(iconAddress)) check(old, path.posix.basename(old.split('?')[0]), false);
+      if (iconByScript.test(part)) problems.push(`${shown} sets its icon from a script or in a way this check can't read; name it in a plain <link> line in the page`);
+    }
     // A page that names no icon gets /favicon.ico, an address that never changes.
-    if (/<head[\s>]/i.test(text) && name.endsWith('.html') && !kinds.has('icon') && !kinds.has('shortcut icon')) problems.push(`${shown} does not name its icon`);
+    if (isPage && /<head[\s>]/i.test(text) && !named) problems.push(`${shown} does not name its icon`);
   }
   if (fix && now !== text) { await writeFile(file, now); console.log(`Put the right icon address in ${shown}`); }
 }

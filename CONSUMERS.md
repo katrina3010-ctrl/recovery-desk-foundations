@@ -15,8 +15,8 @@ App-specific screens, customer/tenant branding, case workflows, security policy,
 ## Update flow
 
 1. Propose and review a change to this repository.
-2. Release a version only after `npm test` passes and the visual mark and token preview are reviewed.
-3. A scheduled update workflow in each consumer repo verifies the latest semantic version tag and its commit before opening an app-local PR with that repo's `GITHUB_TOKEN`.
+2. Every change to `brand/` or `app-icons/` raises the version in `brand/contract.json` and `package.json`. Release a version only after `npm test` passes and the visual mark and token preview are reviewed.
+3. A scheduled update workflow in each consumer repo reads `main` here: the version in `brand/contract.json` and the commit it came from. No label is needed. A lower version than the one in use, or changed files under the same version, stops the update. Only a higher version is brought in, by opening an app-local PR with that repo's `GITHUB_TOKEN`.
 4. Each PR runs that app's own build, browser, accessibility and security checks. Website and Hub share one consumer repo but keep separate Vercel builds.
 5. Merge and deploy each app separately after its checks pass. A multi-repository release is not atomic; keep its rollout register explicit while consumers are at different versions.
 6. Verify each live app uses the exact approved contract version and update HQ's official launch register. A local pin or green preview is not production evidence.
